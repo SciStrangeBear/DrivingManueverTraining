@@ -1,0 +1,14 @@
+# Development-only files are not website assets.
+.venv/**
+.vercel/**
+.local-server*.log
+__pycache__/**
+tests/**
+design/**
+levels/**
+DrivingGame.zip
+car.png
+start-local.cmd
+.gitignore
+.vercelignore
+vercel.json

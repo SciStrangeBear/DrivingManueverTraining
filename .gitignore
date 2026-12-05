@@ -13,3 +13,6 @@ dist/
 
 # Historical project export (source files are versioned instead)
 DrivingTraining/DrivingGame.zip
+
+# Wrangler local state
+.wrangler/

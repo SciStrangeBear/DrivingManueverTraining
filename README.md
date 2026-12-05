@@ -40,3 +40,14 @@ node DrivingTraining/tests/regression.mjs
 此项目的正式仓库为 https://github.com/SciStrangeBear/DrivingManueverTraining ，默认分支为 `main`。后续版本继续在此仓库维护。
 
 虚拟环境、本地日志、Vercel 本机配置及历史 ZIP 导出不提交。
+
+## Cloudflare 部署
+
+仓库根目录中的 `wrangler.jsonc` 已指定静态资源目录 `DrivingTraining`。
+
+- **Workers Builds（当前日志使用的方式）**：根目录为仓库根目录，构建命令留空，部署命令 `npx wrangler deploy`。
+- **Cloudflare Pages**：框架选 None，构建命令留空，输出目录 `DrivingTraining`，生产分支 `main`，无需 Wrangler 部署命令。
+
+首页通过 `_redirects` 跳转到 `/src/views/`。Cloudflare 会将目录内的 `index.html` 规范化为目录 URL，因此重定向目标不要使用 `/src/views/index.html`。
+
+`.assetsignore` 排除了虚拟环境、开发工具、日志、历史文件和测试等非网站资源。
