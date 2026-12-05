@@ -8,9 +8,22 @@ const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄
 const categories=['基础训练','进阶训练','专项训练','综合训练'];
 function selectLevel(index) {
     LevelManager.loadLevel(index);
-    byId('level-panel').classList.remove('open');
-    byId('coursesBtn').setAttribute('aria-expanded','false');
+    setCourseDrawer(false);
 }
+
+function setCourseDrawer(open) {
+    const panel=byId('level-panel');
+    resetInput();
+    panel.inert=!open;
+    panel.classList.toggle('open',open);
+    byId('coursesBtn').setAttribute('aria-expanded',String(open));
+    byId('course-backdrop').hidden=!open;
+    document.querySelector('.driving-column').inert=open;
+    document.querySelector('.topbar').inert=open;
+    if(open) { panel.setAttribute('aria-modal','true'); byId('closeCoursesBtn').focus(); }
+    else { panel.removeAttribute('aria-modal'); byId('coursesBtn').focus({preventScroll:true}); }
+}
+
 function resetLevel() { selectLevel(LevelManager.levels.indexOf(LevelManager.currentLevel)); }
 function pressed(button, state) {
     button.classList.toggle('active',state);
@@ -43,10 +56,19 @@ export function initUI() {
     });
     updateMode();
     byId('coursesBtn').setAttribute('aria-expanded','false');
-    byId('coursesBtn').addEventListener('click',()=>{
-        const open=byId('level-panel').classList.toggle('open');byId('coursesBtn').setAttribute('aria-expanded',String(open));byId('coursesBtn').blur();
+    byId('coursesBtn').setAttribute('aria-controls','level-panel');
+    byId('coursesBtn').addEventListener('click',()=>setCourseDrawer(true));
+    byId('closeCoursesBtn').addEventListener('click',()=>setCourseDrawer(false));
+    byId('course-backdrop').addEventListener('click',()=>setCourseDrawer(false));
+    byId('level-panel').addEventListener('keydown',event=>{
+        if(event.key==='Escape') {event.preventDefault();setCourseDrawer(false);}
+        if(event.key==='Tab') {
+            const controls=[...byId('level-panel').querySelectorAll('button,select')].filter(el=>!el.disabled && el.id!=='level-select');
+            const first=controls[0],last=controls[controls.length-1];
+            if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
+            else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
+        }
     });
-    byId('stage').addEventListener('pointerdown',()=>{byId('level-panel').classList.remove('open');byId('coursesBtn').setAttribute('aria-expanded','false');});
     byId('helpBtn').addEventListener('click',()=>{resetInput();byId('help-dialog').showModal();});
     byId('help-dialog').addEventListener('keydown',event=>{if(['w','a','s','d','q','e','t'].includes(event.key.toLowerCase())) event.stopPropagation();});
     byId('closeHelpBtn').addEventListener('click',()=>byId('help-dialog').close());

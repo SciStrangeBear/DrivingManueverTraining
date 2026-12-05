@@ -1,18 +1,18 @@
-const CACHE_NAME = 'driving-sim-v5-entry';
+const CACHE_NAME = 'driving-sim-v6-courses';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
-  './styles/entry.css',
-  './scripts/main.js',
+  './styles/entry.css?v=6',
+  './scripts/main.js?v=6',
   './scripts/modules/car.js',
   './scripts/modules/config.js',
   './scripts/modules/input.js',
   './scripts/modules/level_manager.js',
   './scripts/modules/renderer.js',
-  './scripts/modules/ui.js',
-  './scripts/modules/entry.js',
+  './scripts/modules/ui.js?v=6',
+  './scripts/modules/entry.js?v=6',
   './scripts/modules/geometry.js',
   './scripts/modules/clock.js',
   './scripts/modules/VictoryEffect.js',

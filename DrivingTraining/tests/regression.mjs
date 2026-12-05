@@ -44,7 +44,7 @@ for(let attempt=0;attempt<2;attempt++){
 }
 CAR_CONFIG.gameMode='practice';
 const sw=readFileSync(new URL('../src/sw.js',import.meta.url),'utf8');
-for(const [,asset] of sw.matchAll(/'\.\/(.*?)'/g))assert.ok(existsSync(new URL('../src/'+asset,import.meta.url)),asset);
+for(const [,asset] of sw.matchAll(/'\.\/(.*?)'/g))assert.ok(existsSync(new URL('../src/'+asset.split('?')[0],import.meta.url)),asset);
 const manifest=JSON.parse(readFileSync(new URL('../src/manifest.json',import.meta.url)));
 for(const icon of manifest.icons)assert.ok(existsSync(new URL('../src/'+icon.src,import.meta.url)));
 console.log('PASS: 30/60/120/144 Hz distance, calibrated speed, blur release, unified bounds, single victory, resets, geometry and offline asset paths.');
