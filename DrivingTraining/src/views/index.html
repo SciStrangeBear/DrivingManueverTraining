@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=7"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#eae7df"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=8"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#f3efe5"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
 <body class="at-entry">
 <section id="entry-screen" class="entry-screen" aria-label="驾驶练习室入口">
 
@@ -25,7 +25,7 @@
 <div class="mobile-controls" aria-label="触屏驾驶控制"><div class="control-group"><button class="control-btn" data-key="a" aria-label="左转">←</button><button class="control-btn" data-key="d" aria-label="右转">→</button></div><button class="control-btn center-btn" data-key="t" aria-label="方向回正">回正</button><div class="control-group"><button class="control-btn" data-key="s" aria-label="刹车或倒车">S<small>倒车</small></button><button class="control-btn gas-btn" data-key="w" aria-label="前进">W<small>前进</small></button></div></div>
 </div></main>
 </div>
-<dialog id="help-dialog"><div class="eyebrow">DRIVING GUIDE</div><h2>操作指南</h2><p>按住按键逐渐加速或转向，松开油门会自然减速。</p><dl><dt>W / S</dt><dd>前进 / 刹车与倒车</dd><dt>A / D</dt><dd>向左 / 向右转向</dd><dt>Q / E</dt><dd>左满舵 / 右满舵</dd><dt>T</dt><dd>0.5 秒内平滑回正，转向可随时接管</dd></dl><p>练习模式压线时闪烁提示；真实模式压线会回到起点。预测线表示保持当前转角时的轮迹。</p><button id="closeHelpBtn" class="primary-btn">知道了</button></dialog>
+<dialog id="help-dialog"><div class="eyebrow">DRIVING GUIDE</div><h2>操作指南</h2><p>按住按键逐渐加速或转向，松开油门会自然减速。</p><dl><dt>W / S</dt><dd>前进 / 刹车与倒车</dd><dt>A / D</dt><dd>向左 / 向右转向</dd><dt>Q / E</dt><dd>左满舵 / 右满舵，0.5 秒平滑完成</dd><dt>T</dt><dd>0.5 秒内平滑回正，转向可随时接管</dd></dl><p>练习模式压线时闪烁提示；真实模式压线会回到起点。预测线表示保持当前转角时的轮迹。</p><button id="closeHelpBtn" class="primary-btn">知道了</button></dialog>
 <script type="module" src="../scripts/main.js?v=6"></script><script>
 if ('serviceWorker' in navigator) {
  if (['127.0.0.1','localhost'].includes(location.hostname)) {

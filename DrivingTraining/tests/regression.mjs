@@ -76,8 +76,33 @@ for(const fps of [30,60,120,144]) {
 LevelManager.loadLevel(0);Object.assign(car,{steerAngle:CAR_CONFIG.maxSteer,targetSteerAngle:CAR_CONFIG.maxSteer});
 down('t');for(let tick=0;tick<10;tick++)updateCar();
 const midReturn=car.steerAngle;
-down('q');updateCar();assert.equal(car.steeringReturn,null);assert.ok(car.steerAngle<midReturn,'Manual steering interrupts return');up('q');
-// Holding T must not restart the action after manual takeover.
-updateCar();assert.equal(car.steeringReturn,null);up('t');
+down('q');updateCar();assert.equal(car.steeringReturn.to,-CAR_CONFIG.maxSteer);assert.ok(car.steerAngle<midReturn,'New shortcut interrupts the return');up('q');
+// Holding T must not restart it after another shortcut takes over.
+updateCar();assert.equal(car.steeringReturn.to,-CAR_CONFIG.maxSteer);up('t');
+down('a');updateCar();assert.equal(car.steeringReturn,null);up('a');
 down('t');updateCar();assert.ok(car.steeringReturn);LevelManager.loadLevel(1);updateCar();assert.equal(car.steeringReturn,null);assert.equal(car.steerAngle,0);assert.equal(car.previousSteerAngle,0);
 console.log('PASS: 0.5 s return, short taps, both directions, partial angle, render rates, manual takeover and reset.');
+
+for(const [key,target] of [['q',-CAR_CONFIG.maxSteer],['e',CAR_CONFIG.maxSteer],['t',0]]) {
+ for(const start of [-CAR_CONFIG.maxSteer,0,0.1,CAR_CONFIG.maxSteer]) {
+  LevelManager.loadLevel(0);Object.assign(car,{steerAngle:start,targetSteerAngle:start});
+  down(key);up(key);let previous=start;
+  for(let tick=1;tick<=30;tick++) {
+   updateCar();
+   assert.ok(Math.abs(target-car.steerAngle)<=Math.abs(target-previous)+1e-12,'Monotonic shortcut');
+   if(tick===15)assert.ok(Math.abs(car.steerAngle-(start+target)/2)<1e-12,'Same easing at 0.25 s');
+   if(start!==target && tick<30)assert.notEqual(car.steerAngle,target,'No early completion');
+   previous=car.steerAngle;
+  }
+  assert.equal(car.steerAngle,target);assert.equal(car.targetSteerAngle,target);assert.equal(car.steeringReturn,null);
+ }
+ for(const fps of [30,60,120,144]) {
+  LevelManager.loadLevel(0);Object.assign(car,{steerAngle:0.2,targetSteerAngle:0.2});
+  down(key);const clock=createStepper(()=>updateCar());
+  for(let frame=0;frame<=fps/2;frame++)clock.tick(frame*1000/fps);
+  assert.equal(car.steerAngle,target);assert.equal(car.steeringReturn,null);
+  for(let tick=0;tick<60;tick++)updateCar();
+  assert.equal(car.steerAngle,target,'Held shortcut stays at target');up(key);
+ }
+}
+console.log('PASS: Q/E/T share 0.5 s easing from all starting angles, including opposite lock, taps, holds and refresh rates.');

@@ -56,6 +56,6 @@ export const QUICK_STEER_SPEED = 0.3;
 
 // Steering wheel display: 1.5 turns from center to either lock.
 export const STEERING_CONFIG = {
-    returnDuration: 0.5,
+    returnDuration: 0.5, // Shared duration for Q / E / T shortcuts.
     wheelLockDegrees: 540
 };

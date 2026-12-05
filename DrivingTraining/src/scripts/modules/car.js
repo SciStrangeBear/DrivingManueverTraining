@@ -126,31 +126,33 @@ export function updateCar() {
         car.speed = Math.sign(car.speed) * CAR_CONFIG.maxSpeed;
     }
 
-    // A tap starts a timed return; normal steering input takes priority.
+    // Q/E/T share one timed steering action; A/D can take over at any point.
     car.previousSteerAngle = car.steerAngle;
+    const leftPressed = consumeKeyPress('q');
+    const rightPressed = consumeKeyPress('e');
     const returnPressed = consumeKeyPress('t');
-    const manualSteer = ['a','d','q','e'].some(isKeyPressed);
+    const manualSteer = isKeyPressed('a') || isKeyPressed('d');
     if (manualSteer && car.steeringReturn) {
         car.steeringReturn = null;
         car.targetSteerAngle = car.steerAngle;
     }
-    if (returnPressed && !manualSteer && !car.steeringReturn) {
-        car.steeringReturn = {from:car.steerAngle, ticks:0};
+    const shortcutPressed = leftPressed || rightPressed || returnPressed;
+    if (shortcutPressed && !manualSteer) {
+        const to = returnPressed ? 0 : rightPressed ? CAR_CONFIG.maxSteer : -CAR_CONFIG.maxSteer;
+        car.steeringReturn = {from:car.steerAngle, to, ticks:0};
     }
     if (car.steeringReturn) {
-        const returning = car.steeringReturn;
-        returning.ticks++;
-        const t = Math.min(returning.ticks / (STEERING_CONFIG.returnDuration * SIMULATION_HZ), 1);
-        // Smoothstep eases into and out of the same physical steering motion.
-        car.steerAngle = t === 1 ? 0 : returning.from * (1 - t*t*(3-2*t));
+        const action = car.steeringReturn;
+        action.ticks++;
+        const t = Math.min(action.ticks / (STEERING_CONFIG.returnDuration * SIMULATION_HZ), 1);
+        const eased = t*t*(3-2*t);
+        car.steerAngle = t === 1 ? action.to : action.from + (action.to-action.from)*eased;
         car.targetSteerAngle = car.steerAngle;
         if (t === 1) car.steeringReturn = null;
     } else {
         if (isKeyPressed('a')) car.targetSteerAngle -= CAR_CONFIG.steerSpeed * getKeyFactor('a');
         else if (isKeyPressed('d')) car.targetSteerAngle += CAR_CONFIG.steerSpeed * getKeyFactor('d');
         else if (isAutoCentering) car.targetSteerAngle = 0;
-        if (isKeyPressed('q')) car.targetSteerAngle = -CAR_CONFIG.maxSteer;
-        if (isKeyPressed('e')) car.targetSteerAngle = CAR_CONFIG.maxSteer;
         car.targetSteerAngle = Math.max(-CAR_CONFIG.maxSteer, Math.min(CAR_CONFIG.maxSteer, car.targetSteerAngle));
         car.steerAngle += (car.targetSteerAngle - car.steerAngle) * QUICK_STEER_SPEED;
     }
