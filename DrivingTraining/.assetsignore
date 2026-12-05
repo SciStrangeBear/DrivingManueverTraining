@@ -7,7 +7,8 @@ tests/**
 design/**
 levels/**
 DrivingGame.zip
-car.png
+# Only exclude the legacy root image, not src/assets/images/car.png.
+/car.png
 start-local.cmd
 .gitignore
 .vercelignore
