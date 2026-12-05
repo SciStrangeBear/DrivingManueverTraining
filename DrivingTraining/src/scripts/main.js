@@ -1,3 +1,4 @@
+import { initEntry, isTrainingActive } from './modules/entry.js';
 import { createStepper } from './modules/clock.js';
 import { updateCar } from './modules/car.js';
 import { draw } from './modules/renderer.js';
@@ -49,6 +50,7 @@ function init() {
         LevelManager.init(); // 初始化关卡
         VictoryEffect.init(); // 恢复初始化
         initUI();
+        initEntry();
 
         // 确保画布尺寸正确
         if (canvas) {
@@ -72,8 +74,9 @@ document.addEventListener('visibilitychange', () => stepper.reset());
 window.addEventListener('blur', () => stepper.reset());
 function loop(now) {
     try {
-        if (!document.hidden) stepper.tick(now);
-        if (ctx) draw(ctx, carImg);
+        if (!document.hidden && isTrainingActive()) stepper.tick(now);
+        else stepper.reset();
+        if (ctx && !document.getElementById('training-app').hidden) draw(ctx, carImg);
         updateUI(stepper.alpha);
         requestAnimationFrame(loop);
     } catch (error) { console.error('Loop error:', error); }

@@ -1,9 +1,10 @@
-const CACHE_NAME = 'driving-sim-v4-steering';
+const CACHE_NAME = 'driving-sim-v5-entry';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
+  './styles/entry.css',
   './scripts/main.js',
   './scripts/modules/car.js',
   './scripts/modules/config.js',
@@ -11,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './scripts/modules/level_manager.js',
   './scripts/modules/renderer.js',
   './scripts/modules/ui.js',
+  './scripts/modules/entry.js',
   './scripts/modules/geometry.js',
   './scripts/modules/clock.js',
   './scripts/modules/VictoryEffect.js',
