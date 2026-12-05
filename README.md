@@ -1,0 +1,42 @@
+# Driving Maneuver Training
+
+浏览器中的二维驾驶训练项目，使用原生 JavaScript、ES Modules 和 Canvas。
+
+## 本地运行
+
+项目文件位于 `DrivingTraining/`。Windows 下双击 `DrivingTraining/start-local.cmd`，脚本会在需要时创建 Python 虚拟环境，并启动仅本机可访问的 HTTP 服务。
+
+访问 http://localhost:8000/src/views/index.html 。无需安装前端依赖。开发时如遇旧资源缓存，请强制刷新页面。
+
+其他平台可使用 Python 3：
+
+```sh
+cd DrivingTraining
+python -m venv .venv
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+## 操作
+
+- W / S：前进、刹车与倒车
+- A / D：左右转向
+- Q / E：左右满舵
+- T：0.5 秒内平滑回正，可用转向输入中断
+
+支持四个训练场景、练习与真实模式、历史与预测轮迹、模拟方向盘和固定关卡视野。窄屏下提供虚拟驾驶按键。
+
+## 验证
+
+安装 Node.js 后，在仓库根目录运行：
+
+```sh
+node DrivingTraining/tests/regression.mjs
+```
+
+覆盖运动刷新率一致性、碰撞与通关边界、输入释放、单次通关和方向回正计时等行为。
+
+## 版本控制
+
+此项目的正式仓库为 https://github.com/SciStrangeBear/DrivingManueverTraining ，默认分支为 `main`。后续版本继续在此仓库维护。
+
+虚拟环境、本地日志、Vercel 本机配置及历史 ZIP 导出不提交。

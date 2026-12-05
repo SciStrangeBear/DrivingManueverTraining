@@ -1,0 +1,80 @@
+import { createStepper } from './modules/clock.js';
+import { updateCar } from './modules/car.js';
+import { draw } from './modules/renderer.js';
+import { initInput } from './modules/input.js';
+import { initUI, updateUI } from './modules/ui.js';
+import { LevelManager } from './modules/level_manager.js';
+import { VictoryEffect } from './modules/VictoryEffect.js';
+
+const canvas = document.getElementById('simCanvas');
+if (!canvas) {
+    console.error("Canvas element not found!");
+}
+const ctx = canvas ? canvas.getContext('2d') : null;
+
+// 错误捕获
+window.onerror = function(message, source, lineno, colno, error) {
+    console.error("Global Error:", message, "at", source, ":", lineno);
+};
+
+// 加载车辆图片
+const carImg = new Image();
+carImg.src = new URL('../assets/images/car.png', import.meta.url).href;
+
+// 标记初始化状态，防止重复初始化
+let isInitialized = false;
+
+// 延迟一点启动，确保DOM完全就绪
+window.addEventListener('load', () => {
+    if (!isInitialized) {
+        init();
+    }
+});
+
+carImg.onload = () => {
+    console.log("Resource loaded");
+};
+
+carImg.onerror = (e) => {
+    console.warn("Failed to load car image, using fallback rendering");
+};
+
+function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    try {
+        console.log("Initializing...");
+        initInput();
+        LevelManager.init(); // 初始化关卡
+        VictoryEffect.init(); // 恢复初始化
+        initUI();
+
+        // 确保画布尺寸正确
+        if (canvas) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        // 开始主循环
+        requestAnimationFrame(loop);
+        console.log("Initialization complete, loop started.");
+    } catch (e) {
+        console.error("Initialization failed:", e);
+    }
+}
+
+const stepper = createStepper(dt => {
+    updateCar();
+    if (LevelManager.update(dt)) VictoryEffect.play();
+});
+document.addEventListener('visibilitychange', () => stepper.reset());
+window.addEventListener('blur', () => stepper.reset());
+function loop(now) {
+    try {
+        if (!document.hidden) stepper.tick(now);
+        if (ctx) draw(ctx, carImg);
+        updateUI(stepper.alpha);
+        requestAnimationFrame(loop);
+    } catch (error) { console.error('Loop error:', error); }
+}

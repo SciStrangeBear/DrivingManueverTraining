@@ -1,0 +1,87 @@
+import { resetInput } from './input.js';
+import { VictoryEffect } from './VictoryEffect.js';
+import { car } from './car.js';
+import { Level1 } from './levels/level1.js';
+import { Level2 } from './levels/level2.js';
+import { Level3 } from './levels/level3.js';
+import { Level4 } from './levels/level4.js';
+
+export const LevelManager = {
+    currentLevel: null,
+    levels: [],
+    completed: false,
+    parkedTime: 0,
+
+    update: function(dt) {
+        if (this.completed || !this.currentLevel) return false;
+        this.parkedTime = this.currentLevel.checkVictoryCondition() ? this.parkedTime + dt : 0;
+        if (this.parkedTime + 1e-9 < 0.8) return false;
+        this.completed = true;
+        return true;
+    },
+
+    init: function() {
+        // Expose to window for collision detection in car.js
+        window.LevelManager = this;
+
+        this.levels = [Level1, Level2, Level3, Level4];
+
+        this.loadLevel(0);
+        console.log("LevelManager initialized with " + this.levels.length + " levels.");
+    },
+
+    loadLevel: function(index) {
+        if (index >= 0 && index < this.levels.length) {
+            this.currentLevel = this.levels[index];
+            this.completed = false;
+            this.parkedTime = 0;
+            resetInput();
+            VictoryEffect.cleanup();
+            this.currentLevel.initLines();
+            car.lastRecordState = {x:-Infinity,y:-Infinity,angle:0};
+            car.lastPredictTime = -Infinity;
+
+            // 重置车辆状态
+            car.x = this.currentLevel.start.x;
+            car.y = this.currentLevel.start.y;
+            car.angle = this.currentLevel.start.angle;
+            car.speed = 0;
+            car.steerAngle = 0;
+            car.previousSteerAngle = 0;
+            car.steeringReturn = null;
+            car.targetSteerAngle = 0;
+
+            // 清空轨迹
+            if (car.trails && car.trails.fl && typeof car.trails.fl.clear === 'function') {
+                car.trails.fl.clear();
+                car.trails.fr.clear();
+                car.trails.rl.clear();
+                car.trails.rr.clear();
+            } else {
+                 // Fallback if not initialized with Queue yet (should not happen if car.js is loaded)
+                 car.trails = { fl: [], fr: [], rl: [], rr: [] };
+            }
+
+            car.predictedTrails = { fl: [], fr: [], rl: [], rr: [] };
+
+            // 更新UI显示
+            const levelNameEl = document.getElementById('level-name');
+            if (levelNameEl) levelNameEl.innerText = this.currentLevel.name;
+
+            const levelDescEl = document.getElementById('level-description');
+            if (levelDescEl) {
+                levelDescEl.innerText = this.currentLevel.description || "暂无描述";
+            }
+        }
+    },
+
+    draw: function(ctx) {
+        if (this.currentLevel && this.currentLevel.draw) {
+            this.currentLevel.draw(ctx);
+        } else {
+            // 默认背景 - 浅灰色
+            ctx.fillStyle = "#e0e0e0";
+            ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        }
+    }
+};

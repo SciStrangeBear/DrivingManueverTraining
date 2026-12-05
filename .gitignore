@@ -1,0 +1,15 @@
+# Local environments and generated files
+.venv/
+__pycache__/
+*.pyc
+.local-server*.log
+.vercel/
+node_modules/
+build/
+dist/
+.env
+.env.*
+!.env.example
+
+# Historical project export (source files are versioned instead)
+DrivingTraining/DrivingGame.zip

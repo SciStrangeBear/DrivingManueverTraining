@@ -1,0 +1,3 @@
+.venv/
+.local-server*.log
+__pycache__/

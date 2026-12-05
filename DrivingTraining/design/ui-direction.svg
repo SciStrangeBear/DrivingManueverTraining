@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#dbe3df" stroke-width="0.6"/></pattern></defs>
+<rect width="1440" height="900" fill="#f4f6f3"/>
+<g font-family="Microsoft YaHei, sans-serif" fill="#203830">
+<rect width="1440" height="80" fill="#fff"/><rect x="32" y="24" width="32" height="32" rx="10" fill="#24664d"/>
+<text x="78" y="46" font-size="20" font-weight="bold">Driving Training</text><text x="299" y="46" font-size="13" fill="#75847c">驾驶练习室</text>
+<rect x="1110" y="23" width="112" height="34" rx="17" fill="#e8f1eb"/><text x="1134" y="46" font-size="14">● 练习模式</text><text x="1270" y="46" font-size="14">设置　　帮助</text>
+<rect x="24" y="104" width="256" height="772" rx="20" fill="white"/>
+<text x="48" y="144" font-size="12" fill="#809086">TRAINING / 训练课程</text>
+<text x="48" y="183" font-size="23" font-weight="bold">从容掌握每次转向</text>
+<text x="48" y="212" font-size="13" fill="#809086">选择场景，按自己的节奏练习</text>
+<rect x="40" y="240" width="224" height="84" rx="12" fill="#eaf2ec"/>
+<text x="56" y="270" font-size="12" fill="#397456">01　基础训练</text><text x="56" y="300" font-size="17" font-weight="bold">倒车入库　　　　　　›</text>
+<text x="56" y="365" font-size="12" fill="#809086">02　进阶训练</text><text x="56" y="395" font-size="17">窄路倒车入库</text>
+<text x="56" y="457" font-size="12" fill="#809086">03　专项训练</text><text x="56" y="487" font-size="17">侧方位停车</text>
+<text x="56" y="549" font-size="12" fill="#809086">04　综合训练</text><text x="56" y="579" font-size="17">狭窄路段实践</text>
+<path d="M48 624H256" stroke="#e8ece8"/><text x="48" y="663" font-size="14" font-weight="bold">本关目标</text>
+<text x="48" y="695" font-size="13" fill="#728178">将车辆完整停入绿色车位</text><text x="48" y="721" font-size="13" fill="#728178">停稳 0.8 秒，完成练习</text>
+<rect x="48" y="783" width="208" height="52" rx="10" fill="#f4f6f3"/><text x="69" y="815" font-size="13" fill="#728178">轻打方向，观察后轮轨迹</text>
+<rect x="300" y="104" width="1116" height="652" rx="20" fill="#e7ede7"/><rect x="300" y="104" width="1116" height="652" rx="20" fill="url(#grid)"/>
+<rect x="324" y="128" width="190" height="35" rx="17" fill="#fff"/><text x="342" y="151" font-size="12">俯视视角　 /　 场景自动适配</text>
+<rect x="1096" y="128" width="296" height="35" rx="17" fill="#fff"/><text x="1114" y="151" font-size="12">● 预测轮迹　　○ 历史轮迹　　⊕</text>
+<path d="M360 436H550V636H690V436H1020V636H1160V436H1350" fill="none" stroke="white" stroke-width="4"/>
+<rect x="552" y="438" width="136" height="196" fill="#ddba6233"/><rect x="1022" y="438" width="136" height="196" fill="#62ab7133"/>
+<text x="580" y="667" font-size="12" fill="#9b854c">起始车位</text><text x="1055" y="667" font-size="12" fill="#397456">目标车位</text>
+<path d="M590 516C590 285 1000 240 1050 490M650 516C650 350 1060 310 1110 490" fill="none" stroke="#438d86" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="584" y="486" width="72" height="132" rx="20" fill="#203e36"/><rect x="592" y="513" width="56" height="62" rx="12" fill="#7e9f94"/><rect x="596" y="494" width="48" height="12" rx="5" fill="#e4ede7"/>
+<rect x="714" y="690" width="360" height="40" rx="20" fill="#fff"/><text x="737" y="715" font-size="13">观察预测轮迹，再缓慢调整方向</text>
+<rect x="300" y="776" width="1116" height="100" rx="20" fill="#fff"/>
+<text x="326" y="804" font-size="11" fill="#809086">实时车速</text><text x="326" y="851" font-size="34" font-weight="bold">3.2<tspan font-size="12" fill="#809086"> km/h</tspan></text>
+<text x="484" y="804" font-size="11" fill="#809086">前轮转角</text><text x="484" y="846" font-size="24">↶ 12.0°</text>
+<text x="644" y="804" font-size="11" fill="#809086">操作提示</text><text x="644" y="840" font-size="13">W / S 前进·倒车　 A / D 转向　 T 回正</text>
+<rect x="1120" y="802" width="124" height="48" rx="12" fill="#f0f4ef"/><text x="1147" y="832" font-size="14">重新开始</text>
+<rect x="1260" y="802" width="132" height="48" rx="12" fill="#24664d"/><text x="1287" y="832" font-size="14" fill="white">课程目标</text>
+</g></svg>
