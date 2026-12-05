@@ -1,10 +1,11 @@
-const CACHE_NAME = 'driving-sim-v6-courses';
+const CACHE_NAME = 'driving-sim-v7-instruments';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
+  './styles/visual.css?v=7',
   './scripts/main.js?v=6',
   './scripts/modules/car.js',
   './scripts/modules/config.js',
