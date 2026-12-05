@@ -33,6 +33,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ```sh
 node DrivingTraining/tests/regression.mjs
+node DrivingTraining/tests/fireworks.mjs
 ```
 
 覆盖运动刷新率一致性、碰撞与通关边界、输入释放、单次通关和方向回正计时等行为。

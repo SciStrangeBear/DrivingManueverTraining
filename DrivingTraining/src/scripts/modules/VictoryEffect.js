@@ -1,178 +1,164 @@
+// Celebration stays inside the training scene and never captures input.
 export const VictoryEffect = {
     canvas: null,
     ctx: null,
     isActive: false,
     particles: [],
-    textOpacity: 0,
+    shells: [],
+    blooms: [],
     startTime: 0,
+    frameId: null,
     audioCtx: null,
-
-    // 配置
+    width: 0,
+    height: 0,
+    reducedMotion: false,
     config: {
-        text: "成 功",
-        font: "bold 80px Arial, sans-serif",
-        colors: ["#FFD700", "#FF4500", "#00FF7F", "#00BFFF", "#FF1493"],
-        particleCount: 80, // 每次爆炸的粒子数
-        duration: 4000,    // 总持续时间
-        gravity: 0.15,
-        friction: 0.95
+        colors: ['#ab7628', '#c28c30', '#397e89', '#b96040'],
+        particleCount: 68,
+        duration: 4400,
+        maxParticles: 500
     },
 
-    init: function() {
-        console.log("VictoryEffect initializing...");
-        // 创建独立图层 (覆盖在 simCanvas 上)
-        if (!this.canvas) {
-            this.canvas = document.createElement('canvas');
-            this.canvas.id = 'victoryCanvas';
-            this.canvas.style.position = 'absolute';
-            this.canvas.style.top = '0';
-            this.canvas.style.left = '0';
-            this.canvas.style.pointerEvents = 'none'; // 不阻挡交互
-            this.canvas.style.zIndex = '1000'; // 最上层
-            this.canvas.style.backgroundColor = 'transparent'; // 确保背景透明！
-            document.body.appendChild(this.canvas);
-
-            this.ctx = this.canvas.getContext('2d');
-            this.resize();
-
-            window.addEventListener('resize', () => this.resize());
+    init() {
+        if (this.canvas) return;
+        const stage = document.getElementById('stage');
+        if (!stage) return;
+        this.canvas = document.createElement('canvas');
+        this.canvas.id = 'victoryCanvas';
+        this.canvas.setAttribute('aria-hidden','true');
+        Object.assign(this.canvas.style, {
+            position:'absolute', inset:'0', pointerEvents:'none', zIndex:'1', background:'transparent'
+        });
+        stage.appendChild(this.canvas);
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        document.addEventListener('visibilitychange', () => { if(document.hidden) this.cleanup(); });
+        if (typeof ResizeObserver !== 'undefined') {
+            this.observer = new ResizeObserver(() => this.resize());
+            this.observer.observe(stage);
         }
-
-        // 预加载音效 (使用 Web Audio API 生成，无需文件)
-        // 注意：AudioContext 必须在用户交互后才能创建或 resume，否则会被浏览器挂起
-        // 这里只是尝试创建，如果被挂起，playVictorySound 会尝试 resume
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) {
-                this.audioCtx = new AudioContext();
-            }
-        } catch (e) {
-            console.warn("Web Audio API not supported or blocked", e);
-        }
+            if (AudioContext) this.audioCtx = new AudioContext();
+        } catch (error) { console.warn('Victory audio unavailable',error); }
     },
 
-    resize: function() {
-        if (this.canvas) {
-            this.canvas.width = window.innerWidth;
-            this.canvas.height = window.innerHeight;
-        }
+    resize() {
+        if (!this.canvas) return;
+        const stage=this.canvas.parentElement;
+        this.width=Math.max(1,stage.clientWidth);
+        this.height=Math.max(1,stage.clientHeight);
+        this.dpr=Math.min(window.devicePixelRatio || 1,2);
+        this.canvas.width=Math.round(this.width*this.dpr);
+        this.canvas.height=Math.round(this.height*this.dpr);
+        this.canvas.style.width=this.width+'px';
+        this.canvas.style.height=this.height+'px';
     },
 
-    play: function() {
-        if (this.isActive) return; // 避免重复触发
-
-        this.timers = [];
-        this.isActive = true;
-        this.textOpacity = 0;
-        this.startTime = Date.now();
-        this.particles = [];
-
-        // 播放胜利音效
+    play() {
+        if (this.isActive) return;
+        if (!this.canvas) this.init();
+        if (!this.ctx) return;
+        this.resize();
+        this.reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        this.startTime=performance.now();
+        this.particles=[]; this.blooms=[];
+        this.isActive=true;
+        // Staggered launches replace simultaneous, full-screen particle clouds.
+        const positions=this.reducedMotion ? [[0,.25,.27],[180,.75,.27]] :
+            [[0,.22,.27],[240,.78,.32],[680,.50,.19],[1050,.34,.40],[1350,.68,.25]];
+        this.shells=positions.map(([delay,x,y],index)=>({delay,x,y,color:this.config.colors[index%this.config.colors.length],burst:false}));
         this.playVictorySound();
-
-        // 初始烟花
-        this.createFirework(window.innerWidth * 0.3, window.innerHeight * 0.4);
-        this.createFirework(window.innerWidth * 0.7, window.innerHeight * 0.4);
-
-        // 启动动画循环
-        this.frameId = requestAnimationFrame(() => this.animate());
-
-        // 随机追加烟花
-        this.timers.push(setTimeout(() => this.createFirework(window.innerWidth * 0.5, window.innerHeight * 0.3), 500));
-        this.timers.push(setTimeout(() => this.createFirework(window.innerWidth * 0.2, window.innerHeight * 0.6), 1000));
-        this.timers.push(setTimeout(() => this.createFirework(window.innerWidth * 0.8, window.innerHeight * 0.6), 1500));
+        this.frameId=requestAnimationFrame(time=>this.animate(time));
     },
 
-    createFirework: function(x, y) {
-        // 恢复烟花生成 (之前禁用了，现在恢复以测试效果)
-        const color = this.config.colors[Math.floor(Math.random() * this.config.colors.length)];
-        for (let i = 0; i < this.config.particleCount; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = Math.random() * 6 + 2;
-            this.particles.push({
-                x: x,
-                y: y,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                alpha: 1,
-                color: color,
-                size: Math.random() * 4 + 2
-            });
+    createFirework(x,y,color,at) {
+        const scale=Math.min(this.width/650,this.height/480,1.1);
+        const count=this.reducedMotion ? 20 : this.config.particleCount;
+        this.blooms.push({x,y,at,color,scale});
+        for(let i=0;i<count && this.particles.length<this.config.maxParticles;i++) {
+            const angle=(i/count)*Math.PI*2+(Math.random()-.5)*.08;
+            // Two shells of sparks give the burst an outer ring and a softer core.
+            const speed=(i%3===0 ? 32+Math.random()*45 : 85+Math.random()*65)*scale;
+            this.particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+                at,life:this.reducedMotion ? 760 : 1600+Math.random()*800,
+                color,size:(1+Math.random()*.9)*Math.max(scale,.7),scale});
         }
     },
 
-    animate: function() {
+    position(p,age) {
+        if(this.reducedMotion) return {x:p.x+p.vx*.35,y:p.y+p.vy*.35};
+        const seconds=Math.max(0,age)/1000;
+        const drag=1.05, gravity=55*p.scale;
+        const travel=(1-Math.exp(-drag*seconds))/drag;
+        return {x:p.x+p.vx*travel,y:p.y+p.vy*travel+gravity/drag*(seconds-travel)};
+    },
+
+    animate(time) {
         if (!this.isActive) return;
-
-        const now = Date.now();
-        const elapsed = now - this.startTime;
-
-        // 清理画布
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-        // 1. 绘制文字 (渐显)
-        if (elapsed < 1000) {
-            this.textOpacity = elapsed / 1000;
-        } else if (elapsed > this.config.duration - 1000) {
-            // 最后1秒渐隐
-            this.textOpacity = Math.max(0, (this.config.duration - elapsed) / 1000);
-        } else {
-            this.textOpacity = 1;
+        const elapsed=Math.max(0,time-this.startTime);
+        if(document.hidden || elapsed>=(this.reducedMotion ? 1200 : this.config.duration)) {
+            this.cleanup(); return;
         }
-
-        this.ctx.save();
-        this.ctx.globalAlpha = this.textOpacity;
-        this.ctx.fillStyle = "#FFD700";
-        this.ctx.font = this.config.font;
-        this.ctx.textAlign = "center";
-        this.ctx.textBaseline = "middle";
-        this.ctx.shadowColor = "rgba(0,0,0,0.5)";
-        this.ctx.shadowBlur = 10;
-        this.ctx.shadowOffsetX = 4;
-        this.ctx.shadowOffsetY = 4;
-        this.ctx.fillText(this.config.text, this.canvas.width / 2, this.canvas.height / 2);
-        this.ctx.restore();
-
-        // 2. 绘制粒子
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-            const p = this.particles[i];
-
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += this.config.gravity; // 重力
-            p.vx *= this.config.friction; // 摩擦力
-            p.vy *= this.config.friction;
-            p.alpha -= 0.01;
-
-            if (p.alpha <= 0) {
-                this.particles.splice(i, 1);
-            } else {
-                this.ctx.save();
-                this.ctx.globalAlpha = p.alpha;
-                this.ctx.fillStyle = p.color;
-                this.ctx.beginPath();
-                this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                this.ctx.fill();
-                this.ctx.restore();
+        const ctx=this.ctx;
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+        ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+        ctx.lineCap='round';
+        const launchDuration=this.reducedMotion ? 0 : 640;
+        for(const shell of this.shells) {
+            const age=elapsed-shell.delay;
+            if(age<0) continue;
+            const x=shell.x*this.width, y=shell.y*this.height;
+            if(age>=launchDuration) {
+                if(!shell.burst) {
+                    shell.burst=true;
+                    this.createFirework(x,y,shell.color,shell.delay+launchDuration);
+                }
+                continue;
             }
+            const progress=age/launchDuration;
+            const eased=1-(1-progress)*(1-progress);
+            const fromY=Math.min(this.height-30,y+180);
+            const currentY=fromY+(y-fromY)*eased;
+            const currentX=x-12*(1-progress);
+            ctx.globalAlpha=Math.min(1,progress*5)*(1-progress*.35);
+            ctx.strokeStyle=shell.color;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.moveTo(currentX-2,currentY+14*(1-progress));ctx.lineTo(currentX,currentY);ctx.stroke();
+            ctx.fillStyle=shell.color;ctx.beginPath();ctx.arc(currentX,currentY,1.8,0,Math.PI*2);ctx.fill();
         }
-
-        // 结束检查
-        if (elapsed < this.config.duration) {
-            this.frameId = requestAnimationFrame(() => this.animate());
-        } else {
-            this.cleanup();
+        this.blooms=this.blooms.filter(b=>elapsed-b.at<300);
+        for(const bloom of this.blooms) {
+            const t=(elapsed-bloom.at)/300;
+            ctx.globalAlpha=(1-t)*.22;
+            ctx.strokeStyle=bloom.color;ctx.lineWidth=1;
+            ctx.beginPath();ctx.arc(bloom.x,bloom.y,(this.reducedMotion ? 18 : 5+t*35)*bloom.scale,0,Math.PI*2);ctx.stroke();
         }
+        this.particles=this.particles.filter(p=>elapsed-p.at<p.life);
+        for(const p of this.particles) {
+            const age=elapsed-p.at;
+            const t=age/p.life;
+            const point=this.position(p,age);
+            const previous=this.position(p,Math.max(0,age-75));
+            ctx.globalAlpha=Math.min(1,age/90)*(1-t)*.95;
+            ctx.strokeStyle=p.color;ctx.lineWidth=p.size;
+            ctx.beginPath();ctx.moveTo(previous.x,previous.y);ctx.lineTo(point.x,point.y);ctx.stroke();
+            ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(point.x,point.y,p.size*.65,0,Math.PI*2);ctx.fill();
+        }
+        ctx.globalAlpha=1;
+        this.frameId=requestAnimationFrame(now=>this.animate(now));
     },
 
-    cleanup: function() {
-        this.isActive = false;
-        if (this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.particles = [];
-        for (const timer of this.timers || []) clearTimeout(timer);
-        this.timers = [];
-        cancelAnimationFrame(this.frameId);
-        // 不移除 canvas，以便下次复用
+    cleanup() {
+        this.isActive=false;
+        if(this.frameId!==null) cancelAnimationFrame(this.frameId);
+        this.frameId=null;
+        this.particles=[];this.shells=[];this.blooms=[];
+        if(this.ctx) {
+            this.ctx.setTransform(1,0,0,1,0,0);
+            this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+        }
     },
 
     playVictorySound: function() {
@@ -180,7 +166,7 @@ export const VictoryEffect = {
 
         // 确保 audioCtx 处于运行状态 (浏览器自动播放策略可能挂起它)
         if (this.audioCtx.state === 'suspended') {
-            this.audioCtx.resume();
+            this.audioCtx.resume().catch(() => {});
         }
 
         // 简单的胜利旋律 (C5 - E5 - G5 - C6)

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'driving-sim-v9-white-menu';
+const CACHE_NAME = 'driving-sim-v10-fireworks';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
@@ -33,7 +33,7 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('Opened cache');
-        return cache.addAll(ASSETS_TO_CACHE);
+        return cache.addAll(ASSETS_TO_CACHE.map(path => new Request(path, { cache: 'reload' })));
       })
   );
 });
