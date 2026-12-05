@@ -1,19 +1,19 @@
-const CACHE_NAME = 'driving-sim-v8-ivory-steering';
+const CACHE_NAME = 'driving-sim-v9-white-menu';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
-  './styles/visual.css?v=8',
-  './scripts/main.js?v=6',
+  './styles/visual.css?v=9',
+  './scripts/main.js?v=9',
   './scripts/modules/car.js',
   './scripts/modules/config.js',
   './scripts/modules/input.js',
   './scripts/modules/level_manager.js',
   './scripts/modules/renderer.js',
   './scripts/modules/ui.js?v=6',
-  './scripts/modules/entry.js?v=6',
+  './scripts/modules/entry.js?v=9',
   './scripts/modules/geometry.js',
   './scripts/modules/clock.js',
   './scripts/modules/VictoryEffect.js',

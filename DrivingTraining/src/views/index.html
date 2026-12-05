@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=8"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#f3efe5"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=9"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fbfaf7"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
 <body class="at-entry">
 <section id="entry-screen" class="entry-screen" aria-label="驾驶练习室入口">
 
-    <header class="entry-header"><div class="entry-brand"><span class="entry-brand-mark">DT</span><span>Driving Training</span></div><button id="entryHelpBtn" class="entry-help" disabled>操作指南 ↗</button></header>
+    <header class="entry-header"><div class="entry-brand"><button id="entryHomeBtn" class="entry-brand-mark" aria-label="主菜单">主菜单</button><span>Driving Training</span></div><button id="entryHelpBtn" class="entry-help" disabled>操作指南 ↗</button></header>
     <div class="entry-content">
-        <div class="entry-eyebrow">停车 / 转向 / 车辆控制</div>
+        <div class="entry-eyebrow">停车技巧</div>
         <h1>驾驶训练<span class="entry-title-period">.</span></h1>
         <p class="entry-description">选择课程，开始驾驶训练。</p>
         <div class="entry-list-heading"><span>训练课程</span><span>01 — 04</span></div>
@@ -16,7 +16,7 @@
 </section>
 <div id="training-app" hidden inert>
 
-<header class="topbar"><div class="brand"><span class="brand-mark">DT</span><strong>Driving Training</strong><span class="brand-sub">驾驶练习室</span></div><div class="header-actions"><button id="homeBtn" class="text-btn">返回首页</button><span id="difficulty-label" class="mode-badge">练习模式</span><button id="helpBtn" class="text-btn">操作帮助 <span>?</span></button></div></header>
+<header class="topbar"><div class="brand"><button id="homeBtn" class="brand-mark" aria-label="主菜单">主菜单</button><strong>Driving Training</strong><span class="brand-sub">驾驶练习室</span></div><div class="header-actions"><span id="difficulty-label" class="mode-badge">练习模式</span><button id="helpBtn" class="text-btn">操作帮助 <span>?</span></button></div></header>
 <button id="course-backdrop" class="course-backdrop" aria-label="关闭课程列表" tabindex="-1" hidden></button>
 <main class="workspace">
 <aside id="level-panel" aria-label="训练课程" role="dialog" inert><div class="drawer-heading"><h2>训练课程</h2><button id="closeCoursesBtn" class="text-btn" aria-label="关闭训练课程">×</button></div><p class="muted intro">选择课程可重新开始训练。</p><div id="level-cards" class="level-cards"></div><label class="select-label" for="level-select">快速选择课程</label><select id="level-select" tabindex="-1"></select><section class="goal"><div class="eyebrow">YOUR GOAL / 本关目标</div><h2 id="level-name">基础倒车入库</h2><p id="level-description">将车辆停入绿色车位</p><p class="muted">完整入位，停稳 0.8 秒。</p></section><div class="mode-switch" aria-label="训练模式"><button id="btn-practice" class="mode-btn">练习</button><button id="btn-real" class="mode-btn">真实</button></div><p id="mode-description" class="mode-description">压线提示，可继续调整</p></aside>
@@ -26,7 +26,7 @@
 </div></main>
 </div>
 <dialog id="help-dialog"><div class="eyebrow">DRIVING GUIDE</div><h2>操作指南</h2><p>按住按键逐渐加速或转向，松开油门会自然减速。</p><dl><dt>W / S</dt><dd>前进 / 刹车与倒车</dd><dt>A / D</dt><dd>向左 / 向右转向</dd><dt>Q / E</dt><dd>左满舵 / 右满舵，0.5 秒平滑完成</dd><dt>T</dt><dd>0.5 秒内平滑回正，转向可随时接管</dd></dl><p>练习模式压线时闪烁提示；真实模式压线会回到起点。预测线表示保持当前转角时的轮迹。</p><button id="closeHelpBtn" class="primary-btn">知道了</button></dialog>
-<script type="module" src="../scripts/main.js?v=6"></script><script>
+<script type="module" src="../scripts/main.js?v=9"></script><script>
 if ('serviceWorker' in navigator) {
  if (['127.0.0.1','localhost'].includes(location.hostname)) {
   // Local testing always loads edited assets, without an old offline cache.

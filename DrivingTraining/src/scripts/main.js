@@ -1,4 +1,4 @@
-import { initEntry, isTrainingActive } from './modules/entry.js?v=6';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=9';
 import { createStepper } from './modules/clock.js';
 import { updateCar } from './modules/car.js';
 import { draw } from './modules/renderer.js';

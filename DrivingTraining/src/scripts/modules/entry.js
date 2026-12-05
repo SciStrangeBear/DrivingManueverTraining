@@ -64,6 +64,7 @@ export function initEntry() {
     byId('enterTrainingBtn').addEventListener('click',()=>enterTraining(pendingCourse !== LevelManager.levels.indexOf(LevelManager.currentLevel)));
     byId('entryHelpBtn').addEventListener('click',()=>{resetInput();byId('help-dialog').showModal();});
     byId('homeBtn').addEventListener('click',returnHome);
+    byId('entryHomeBtn').addEventListener('click',()=>{returnHome();byId('entry-screen').scrollTop=0;});
     // Prevent driving keys from being queued behind the entrance or modal.
     window.addEventListener('keydown',event=>{
         if (!isTrainingActive() && ['w','a','s','d','q','e','t'].includes(event.key.toLowerCase())) {
