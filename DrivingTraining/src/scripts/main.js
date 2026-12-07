@@ -1,9 +1,9 @@
-import { initEntry, isTrainingActive } from './modules/entry.js?v=9';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=13';
 import { createStepper } from './modules/clock.js';
 import { updateCar } from './modules/car.js';
 import { draw } from './modules/renderer.js';
 import { initInput } from './modules/input.js';
-import { initUI, updateUI } from './modules/ui.js?v=6';
+import { initUI, updateUI } from './modules/ui.js?v=13';
 import { LevelManager } from './modules/level_manager.js';
 import { VictoryEffect } from './modules/VictoryEffect.js';
 

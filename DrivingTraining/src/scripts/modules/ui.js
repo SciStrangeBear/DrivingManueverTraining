@@ -4,7 +4,7 @@ import { LevelManager } from './level_manager.js';
 import { resetInput, isKeyPressed } from './input.js';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
-const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二平面综合'];
+const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
 const categories=['基础训练','进阶训练','专项训练','综合训练','考试场地'];
 function selectLevel(index) {
     LevelManager.loadLevel(index);
@@ -45,7 +45,21 @@ export function initUI() {
     });
     select.addEventListener('change',()=>{selectLevel(Number(select.value));select.blur();});
     for(const id of ['resetBtn','retryBtn']) byId(id).addEventListener('click',()=>{resetLevel();byId(id).blur();});
-    byId('nextBtn').addEventListener('click',()=>selectLevel(LevelManager.levels.indexOf(LevelManager.currentLevel)+1));
+    byId('nextBtn').addEventListener('click',()=>{
+        const level=LevelManager.currentLevel;
+        if(level.stages){level.selectStage(level.stageIndex+1);selectLevel(4);}
+        else selectLevel(LevelManager.levels.indexOf(level)+1);
+    });
+    const stagedLevel=LevelManager.levels[4];
+    stagedLevel.stages.forEach((stage,index)=>{
+        const button=document.createElement('button');button.className='secondary-btn';
+        button.textContent=`05-${index+1} ${stage.name}`;
+        button.addEventListener('click',()=>{stagedLevel.selectStage(index);selectLevel(4);byId('stage-dialog').close();});
+        byId('stage-options').appendChild(button);
+    });
+    byId('stageSelectBtn').addEventListener('click',()=>{resetInput();byId('stage-dialog').showModal();});
+    byId('closeStageBtn').addEventListener('click',()=>byId('stage-dialog').close());
+    byId('stage-dialog').addEventListener('close',()=>{resetInput();byId('stageSelectBtn').focus();});
     for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleTrailsBtn','showTrails']]) {
         pressed(byId(id),car[property]);
         byId(id).addEventListener('click',()=>{car[property]=!car[property];pressed(byId(id),car[property]);byId(id).blur();});
@@ -92,7 +106,14 @@ export function updateUI(alpha = 1) {
     }
     const completed=LevelManager.completed;
     byId('completion').hidden=!completed;
-    byId('nextBtn').hidden=LevelManager.levels.indexOf(activeLevel)===LevelManager.levels.length-1;
+    const staged=Boolean(activeLevel?.stages);
+    byId('stageSelectBtn').hidden=!staged;
+    if(staged){
+        byId('stageSelectBtn').textContent=`选择阶段 · ${activeLevel.stageIndex+1}/4`;
+        [...byId('stage-options').children].forEach((button,index)=>button.setAttribute('aria-pressed',String(index===activeLevel.stageIndex)));
+    }
+    byId('nextBtn').hidden=staged?activeLevel.stageIndex===activeLevel.stages.length-1:LevelManager.levels.indexOf(activeLevel)===LevelManager.levels.length-1;
+    byId('nextBtn').textContent=staged?'下一阶段 →':'下一关 →';
     const status=byId('training-status');status.hidden=completed || (LevelManager.parkedTime<=0 && CAR_CONFIG.gameMode!=='real');
     const text=LevelManager.parkedTime>0?'已入位，保持停稳…':CAR_CONFIG.gameMode==='real'?'真实模式 · 压线将返回起点':'';
     if(status.textContent!==text)status.textContent=text;

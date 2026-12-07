@@ -10,15 +10,23 @@ const box=(x,y,w,h)=>({x:u(x),y:u(y),width:u(w),height:u(h)});
 const inside=(zone)=>getCarBounds(car).every(p=>p.x>=zone.x && p.x<=zone.x+zone.width && p.y>=zone.y && p.y<=zone.y+zone.height);
 
 export const Level5={
-    name:'关卡 5：科目二平面综合',
-    description:'依次完成倒车入库、侧方停车、直角转弯、S 弯，最后在终点停稳。项目按 GA 1029—2022 小型载客汽车尺寸；连接区为训练布局，不含坡道和考试评分。',
-    shortName:'科目二平面综合',category:'综合训练',
-    start:{x:u(15),y:u(6.35),angle:0},
-    viewBounds:{left:u(-1),right:u(57),top:u(0),bottom:u(43)},
+    name:'关卡 5：科目二分项训练',
+    stageIndex:0,
+    stages:[
+        {name:'倒车入库',start:{x:u(15),y:u(6.35),angle:0},bounds:{left:u(0),right:u(20),top:u(1),bottom:u(17)},detail:'库宽 2.3 m / 库长 5.2 m / 车道 6.7 m'},
+        {name:'侧方停车',start:{x:u(40),y:u(8),angle:Math.PI},bounds:{left:u(23),right:u(46),top:u(3),bottom:u(15)},detail:'车位 7.75 × 2.5 m / 车道 3.4 m'},
+        {name:'直角转弯',start:{x:u(4.8),y:u(23),angle:Math.PI/2},bounds:{left:u(1),right:u(23),top:u(20),bottom:u(38)},detail:'路宽 3.6 m / 路长 ≥ 6.8 m'},
+        {name:'曲线行驶',start:{x:u(30),y:u(37),angle:-Math.PI/2},bounds:{left:u(27),right:u(54),top:u(20),bottom:u(40)},detail:'外半径 7.5 m / 路宽 3.5 m'}
+    ],
+    get description(){return `阶段 ${this.stageIndex+1}/4：${this.stages[this.stageIndex].name}。${this.stages[this.stageIndex].detail}。仅完成当前项目即可通关，可使用下方“选择阶段”单独练习。`;},
+    get start(){return this.stages[this.stageIndex].start;},
+    get viewBounds(){return this.stages[this.stageIndex].bounds;},
+    shortName:'科目二分项训练',category:'综合训练',
+    selectStage(index){if(!Number.isInteger(index)||index<0||index>=this.stages.length)return false;this.stageIndex=index;return true;},
     dimensions:{carWidth:1.8,referenceCarLength:CAR_LENGTH,garageWidth:2.3,garageLength:CAR_LENGTH+.7,garageLane:6.7,controlDistance:6.7,sideWidth:2.5,sideLength:1.5*CAR_LENGTH+1,sideLane:3.4,cornerWidth:3.6,cornerLeg:13,curveOuterRadius:7.5,curveWidth:3.5},
     garage:box(8.7,9.7,2.3,CAR_LENGTH+.7),
     side:box(29,9.7,1.5*CAR_LENGTH+1,2.5),
-    finish:box(47.88,18.5,3.5,5.5),
+    finish:box(47.88,21.5,3.5,4.4),
     lines:[],curve:[],phase:0,checkpoint:0,hold:0,
     reset(){this.phase=0;this.checkpoint=0;this.hold=0;},
     initLines(){
@@ -48,42 +56,38 @@ export const Level5={
             for(let i=1;i<edges.length;i++)line(edges[i-1].x,edges[i-1].y,edges[i].x,edges[i].y);
         }
         this.curveEnd={x,y,heading};
-        line(x-1.75,y,x-1.75,18.5);line(x+1.75,y,x+1.75,18.5);
+        line(x-1.75,y,x-1.75,21.5);line(x+1.75,y,x+1.75,21.5);
+        line(28.25,34,28.25,39);line(31.75,34,31.75,39);
+        this.lines=[this.lines.slice(0,6),this.lines.slice(6,12),this.lines.slice(12,16),this.lines.slice(16)][this.stageIndex];
         this.gates=[[4.8,24],[4.8,31],[17.5,33.2],...this.curve.filter((_,i)=>i%15===0).map(p=>[p.x,p.y])];
+        if(this.stageIndex===3)this.gates=this.gates.slice(3);
     },
     checkVictoryCondition(){
-        if(this.phase<2){
-            const zone=this.phase===0?this.garage:this.side;
-            this.hold=inside(zone) && Math.abs(car.speed)<.1 ? this.hold+1/60 : 0;
-            if(this.hold>=.8-1e-9){this.phase++;this.hold=0;}
-        } else if(this.checkpoint<this.gates.length){
+        if(this.stageIndex<2)return inside(this.stageIndex===0?this.garage:this.side) && Math.abs(car.speed)<.1;
+        if(this.checkpoint<this.gates.length){
             const [x,y]=this.gates[this.checkpoint];
             if(Math.hypot(car.x-u(x),car.y-u(y))<u(1.6))this.checkpoint++;
-            this.phase=this.checkpoint<3?2:3;
-        } else this.phase=4;
-        return this.phase===4 && inside(this.finish) && Math.abs(car.speed)<.1;
+        }
+        const finished=this.checkpoint>=(this.stageIndex===2?3:this.gates.length);
+        if(!finished)return false;
+        if(this.stageIndex===2)return inside(box(14.5,31.4,5.5,3.6)) && Math.abs(car.speed)<.1;
+        return inside(this.finish) && Math.abs(car.speed)<.1;
     },
     draw(ctx){
         ctx.save();ctx.fillStyle='#e0e0e0';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
         const fill=(z,color)=>{ctx.fillStyle=color;ctx.fillRect(z.x,z.y,z.width,z.height);};
-        fill(this.garage,this.phase>0?'#d5ddcd':'#d6e6cb');fill(this.side,this.phase>1?'#d5ddcd':'#d6e6cb');fill(this.finish,'#d6e6cb');
+        const zones=[this.garage,this.side,box(14.5,31.4,5.5,3.6),this.finish];
+        fill(zones[this.stageIndex],'#d6e6cb');
         ctx.lineWidth=u(.1);
         for(const line of this.lines){ctx.strokeStyle=line.isColliding?line.color:'#b5a15f';ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.x2,line.y2);ctx.stroke();}
         const dashed=(points,color='#a8a598')=>{ctx.strokeStyle=color;ctx.lineWidth=u(.045);ctx.setLineDash([u(.22),u(.2)]);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(u(x),u(y)):ctx.moveTo(u(x),u(y)));ctx.stroke();ctx.setLineDash([]);};
-        dashed([[2,3],[2,9.7]]);dashed([[17.7,3],[17.7,9.7]]);
-        dashed([[17.7,6.35],[22,6.35],[22,8],[25,8]]);
-        dashed([[44,8],[46,8],[46,17],[4.8,17],[4.8,22]]);
-        dashed([[20,33.2],[25,33.2],[25,40],[30,40],[30,34]]);
-        const label=(text,x,y,size=.36)=>{const zoom=ctx.getTransform().a/(window.devicePixelRatio||1);ctx.font=`${Math.max(u(size),(size>=.45?12:9)/zoom)}px sans-serif`;ctx.fillStyle='#5c6256';ctx.fillText(text,u(x),u(y));};
-        label('科目二 · 平面综合训练',2,1.5,.6);
-        const steps=['01 倒车入库','02 侧方停车','03 直角转弯','04 曲线行驶','终点停稳'];
-        label('当前：'+steps[this.phase]+'  /  车宽 1.8 m',27,1.5,.45);
-        label('01 倒车入库',2,2.4);label('库宽 2.3 m / 车道 6.7 m',3,11);label('库长 5.2 m',8.5,15.8);
-        label('02 侧方停车',27,5.4);label('库长 7.75 m × 库宽 2.5 m',28,13.3);label('车道宽 3.4 m',38,11);
-        label('03 直角转弯',2,20.8);label('路宽 3.6 m / 路长 ≥ 6.8 m',2,37);
-        label('04 曲线行驶',30,41);label('外半径 7.5 m / 路宽 3.5 m',35,39);label('终点',48,18);
-        label('虚线：训练连接区与控制线；项目间连接布局非考试统一标准。',2,41.5,.3);
-        ctx.strokeStyle='#6c7166';ctx.lineWidth=u(.04);ctx.beginPath();ctx.moveTo(u(42),u(41));ctx.lineTo(u(47),u(41));ctx.stroke();label('5 m',44,42,.3);
+        if(this.stageIndex===0){dashed([[2,3],[2,9.7]]);dashed([[17.7,3],[17.7,9.7]]);}
+        const bounds=this.viewBounds;
+        const zoom=ctx.getTransform().a/(window.devicePixelRatio||1);
+        ctx.font=`${Math.max(u(.32),11/zoom)}px sans-serif`;ctx.fillStyle='#5c6256';
+        ctx.fillText(`05-${this.stageIndex+1}  ${this.stages[this.stageIndex].name} · 车宽 1.8 m`,bounds.left+u(.6),bounds.top+u(.7));
+        ctx.font=`${Math.max(u(.25),10/zoom)}px sans-serif`;
+        ctx.fillText(this.stages[this.stageIndex].detail,bounds.left+u(.6),bounds.bottom-u(.35));
         ctx.restore();
     }
 };

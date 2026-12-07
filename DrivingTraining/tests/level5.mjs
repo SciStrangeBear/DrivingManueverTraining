@@ -14,15 +14,26 @@ assert.ok(Math.abs(level.side.width/s-7.75)<1e-12);assert.ok(Math.abs(level.side
 assert.ok(level.lines.every(line=>Object.values(line).filter(v=>typeof v==='number').every(Number.isFinite)));
 assert.ok(level.lines.every(line=>!lineHitsBody(line,car)),'Start must be clear of boundaries');
 assert.equal(level.curve.length,181);assert.ok(Math.abs(level.curveEnd.heading+Math.PI/2)<1e-10);
-// Parking at the end cannot bypass the two parking exercises and ordered gates.
-Object.assign(car,{x:49.63*s,y:23*s,angle:-Math.PI/2,speed:0});assert.equal(level.checkVictoryCondition(),false);
-for(const zone of [level.garage,level.side]) {
- const vertical=zone===level.garage;
- Object.assign(car,{x:zone.x+(vertical?zone.width/2:.5*s),y:zone.y+(vertical?zone.height-.5*s:zone.height/2),angle:vertical?-Math.PI/2:0,speed:0});
- for(let i=0;i<48;i++)assert.equal(level.checkVictoryCondition(),false);
+
+for(let index=0;index<4;index++) {
+ assert.equal(level.selectStage(index),true);LevelManager.loadLevel(4);
+ assert.equal(level.stageIndex,index);assert.equal(level.checkpoint,0);assert.equal(LevelManager.completed,false);
+ assert.ok(level.lines.every(line=>!lineHitsBody(line,car)),`Stage ${index+1} spawn clear`);
+ const span=level.viewBounds.right-level.viewBounds.left;
+ assert.ok(span<1300,'Each stage uses a close individual view, not the entire field');
+ assert.equal(level.checkVictoryCondition(),false,'No instant completion');
+ const zone=index===0?level.garage:index===1?level.side:index===2?{x:14.5*s,y:31.4*s,width:5.5*s,height:3.6*s}:level.finish;
+ const vertical=index===0||index===3;
+ const park=()=>Object.assign(car,{x:zone.x+(vertical?zone.width/2:.5*s),y:zone.y+(vertical?zone.height-.5*s:zone.height/2),angle:vertical?-Math.PI/2:0,speed:0});
+ if(index>=2){
+  park();assert.equal(level.checkVictoryCondition(),false,'Must traverse this stage before parking');
+  for(const [x,y] of level.gates.slice(0,index===2?3:undefined)){Object.assign(car,{x:x*s,y:y*s});level.checkVictoryCondition();}
+ }
+ park();assert.equal(level.checkVictoryCondition(),true,`Only stage ${index+1} objective required`);
+ let wins=0;for(let tick=0;tick<120;tick++)if(LevelManager.update(1/60))wins++;
+ assert.equal(wins,1,'Independent stage victory');
+ LevelManager.loadLevel(4);assert.equal(level.stageIndex,index,'Retry keeps selected stage');assert.equal(level.checkpoint,0);assert.equal(LevelManager.completed,false);
 }
-assert.equal(level.phase,2);
-for(const [x,y] of level.gates){Object.assign(car,{x:x*s,y:y*s});level.checkVictoryCondition();}
-Object.assign(car,{x:49.63*s,y:23*s,angle:-Math.PI/2,speed:0});assert.equal(level.checkVictoryCondition(),true);
-LevelManager.loadLevel(4);assert.equal(level.phase,0);assert.equal(level.checkpoint,0);
-console.log('PASS: fifth-level registration, 1.8 m width calibration, standard dimensions, clear spawn, tangent S bends, ordered objectives and complete reset.');
+assert.equal(level.selectStage(4),false);assert.equal(level.selectStage(-1),false);
+level.selectStage(0);LevelManager.loadLevel(0);assert.equal(LevelManager.levels.length,5);
+console.log('PASS: four independent stages, local view bounds, per-stage spawns, ordered gates, independent victory, retry and invalid-stage protection.');
