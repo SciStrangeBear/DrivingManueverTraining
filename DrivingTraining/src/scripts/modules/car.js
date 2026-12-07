@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=20';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=20';
-import { LevelManager } from './level_manager.js?v=20';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=20';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=21';
+import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=21';
+import { LevelManager } from './level_manager.js?v=21';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=21';
 
 export const car = {
     x: window.innerWidth / 2,
@@ -35,6 +35,12 @@ let isAutoCentering = false;
 
 export function setAutoCentering(enabled) {
     isAutoCentering = enabled;
+}
+
+export function toggleIdleGear(direction) {
+    if (direction!==1 && direction!==-1) return;
+    car.idleEnabled = !(car.idleEnabled && car.idleDirection===direction);
+    car.idleDirection = direction;
 }
 
 export function updateCar() {

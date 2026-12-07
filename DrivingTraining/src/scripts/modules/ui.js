@@ -1,7 +1,7 @@
-import { car } from './car.js?v=20';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=20';
-import { LevelManager } from './level_manager.js?v=20';
-import { resetInput, isKeyPressed } from './input.js?v=20';
+import { car, toggleIdleGear } from './car.js?v=21';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=21';
+import { LevelManager } from './level_manager.js?v=21';
+import { resetInput, isKeyPressed } from './input.js?v=21';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
@@ -66,9 +66,8 @@ export function initUI() {
     byId('stageSelectBtn').addEventListener('click',()=>{resetInput();byId('stage-dialog').showModal();});
     byId('closeStageBtn').addEventListener('click',()=>byId('stage-dialog').close());
     byId('stage-dialog').addEventListener('close',()=>{resetInput();byId('stageSelectBtn').focus();});
-    byId('toggleIdleBtn').addEventListener('click',()=>{car.idleEnabled=!car.idleEnabled;byId('toggleIdleBtn').blur();});
     for(const [id,direction] of [['idleDriveBtn',1],['idleReverseBtn',-1]]) {
-        byId(id).addEventListener('click',()=>{car.idleDirection=direction;car.idleEnabled=true;byId(id).blur();});
+        byId(id).addEventListener('click',()=>{toggleIdleGear(direction);byId(id).blur();});
     }
     for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleMirrorsBtn','showMirrors'],['toggleFrontBlindBtn','showFrontBlind']]) {
         pressed(byId(id),car[property]);
@@ -108,7 +107,6 @@ export function updateUI(alpha = 1) {
     byId('steering-wheel').style.transform = `rotate(${wheelDegrees}deg)`;
     byId('wheel-degrees').textContent = `${Math.abs(wheelDegrees)<0.5 ? 0 : Math.round(wheelDegrees)}°`;
     const speed=Math.abs(car.speed)*SPEED_TO_KMH_FACTOR;
-    pressed(byId('toggleIdleBtn'),car.idleEnabled);
     pressed(byId('idleDriveBtn'),car.idleEnabled && car.idleDirection===1);
     pressed(byId('idleReverseBtn'),car.idleEnabled && car.idleDirection===-1);
     byId('speed').textContent=speed.toFixed(1);

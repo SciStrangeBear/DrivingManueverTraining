@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=20';
-import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=20';
+import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=21';
+import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=21';
 const data=JSON.parse(readFileSync(new URL('../design/driving-vision-data.json',import.meta.url)));
 const {eye,blindZone:z,mirrors,scale}=getVisionGeometry();
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);

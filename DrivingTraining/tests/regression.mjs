@@ -5,12 +5,12 @@ globalThis.performance={now:()=>now};
 globalThis.window={innerWidth:1200,innerHeight:800,addEventListener:(name,fn)=>events[name]=fn};
 globalThis.document={querySelectorAll:()=>[],getElementById:()=>null,addEventListener:(name,fn)=>events[name]=fn};
 globalThis.cancelAnimationFrame=()=>{};
-const {car,updateCar}=await import('../src/scripts/modules/car.js?v=20');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=20');
-const {createStepper}=await import('../src/scripts/modules/clock.js?v=20');
-const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=20');
-const {lineHitsBody,getCarBounds,advancePose}=await import('../src/scripts/modules/geometry.js?v=20');
-const {CAR_CONFIG,SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=20');
+const {car,updateCar}=await import('../src/scripts/modules/car.js?v=21');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=21');
+const {createStepper}=await import('../src/scripts/modules/clock.js?v=21');
+const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=21');
+const {lineHitsBody,getCarBounds,advancePose}=await import('../src/scripts/modules/geometry.js?v=21');
+const {CAR_CONFIG,SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=21');
 initInput();LevelManager.init();
 const down=key=>events.keydown({key,preventDefault(){}});
 const results=[];
@@ -43,7 +43,7 @@ for(let attempt=0;attempt<2;attempt++){
  assert.equal(car.x,level.start.x);
 }
 CAR_CONFIG.gameMode='practice';
-const sw=readFileSync(new URL('../src/sw.js?v=20',import.meta.url),'utf8');
+const sw=readFileSync(new URL('../src/sw.js?v=21',import.meta.url),'utf8');
 for(const [,asset] of sw.matchAll(/'\.\/(.*?)'/g))assert.ok(existsSync(new URL('../src/'+asset.split('?')[0],import.meta.url)),asset);
 const manifest=JSON.parse(readFileSync(new URL('../src/manifest.json',import.meta.url)));
 for(const icon of manifest.icons)assert.ok(existsSync(new URL('../src/'+icon.src,import.meta.url)));

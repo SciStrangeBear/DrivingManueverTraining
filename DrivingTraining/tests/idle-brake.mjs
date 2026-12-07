@@ -5,11 +5,11 @@ globalThis.performance={now:()=>now};
 globalThis.window={innerWidth:1200,innerHeight:800,addEventListener:(name,fn)=>events[name]=fn};
 globalThis.document={getElementById:()=>null,querySelectorAll:selector=>selector==='.control-btn'?[button]:[],addEventListener(){}};
 globalThis.cancelAnimationFrame=()=>{};
-const {car,updateCar}=await import('../src/scripts/modules/car.js?v=20');
-const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=20');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=20');
-const {createStepper}=await import('../src/scripts/modules/clock.js?v=20');
-const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=20');
+const {car,updateCar,toggleIdleGear}=await import('../src/scripts/modules/car.js?v=21');
+const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=21');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=21');
+const {createStepper}=await import('../src/scripts/modules/clock.js?v=21');
+const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=21');
 initInput();LevelManager.init();
 const down=key=>events.keydown({key,preventDefault(){}}),up=key=>events.keyup({key});
 function reset(direction){LevelManager.loadLevel(0);LevelManager.activityBounds={left:-20000,right:20000,top:-20000,bottom:20000};Object.assign(car,{x:0,y:0,angle:0,idleEnabled:true,idleDirection:direction});}
@@ -39,4 +39,15 @@ for(let i=0;i<60;i++){updateCar();assert.ok(car.speed>=last,'Gear change crosses
 assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-5)<1e-10);
 down('b');down('w');down('s');now+=1000;for(let i=0;i<120;i++)updateCar();assert.equal(Math.abs(car.speed),0,'B overrides W/S while idle is enabled');
 events.blur();LevelManager.loadLevel(0);assert.equal(car.idleEnabled,false);assert.equal(car.idleDirection,1);
+LevelManager.activityBounds={left:-20000,right:20000,top:-20000,bottom:20000};
+Object.assign(car,{x:0,y:0,angle:0});
+for(const direction of [1,-1]) {
+ toggleIdleGear(direction);assert.equal(car.idleEnabled,true);assert.equal(car.idleDirection,direction);
+ for(let i=0;i<60;i++)updateCar();const speed=car.speed;
+ toggleIdleGear(direction);assert.equal(car.idleEnabled,false,'Click selected gear cancels idle');
+ assert.equal(car.speed,speed,'Cancel preserves pose and resumes coasting');updateCar();assert.ok(Math.abs(car.speed)<Math.abs(speed));
+}
+toggleIdleGear(1);toggleIdleGear(-1);assert.equal(car.idleEnabled,true);assert.equal(car.idleDirection,-1,'Other gear switches direction');
+toggleIdleGear(-1);assert.equal(car.idleEnabled,false);toggleIdleGear(-1);assert.equal(car.idleEnabled,true,'Cancelled gear can be enabled again');
+const valid=car.idleDirection;toggleIdleGear(0);assert.equal(car.idleDirection,valid);
 console.log('PASS: D/R 5 km/h idle, damped braking at all frame rates, no reversal, release resume, short taps, touch B, blur release and gear changes.');
