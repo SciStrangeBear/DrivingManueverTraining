@@ -6,7 +6,7 @@ const worker=readFileSync(new URL('sw.js',src),'utf8');
 const assets=[...worker.matchAll(/'\.\/(.*?)'/g)].map(m=>m[1]);
 const scripts=assets.filter(p=>/\.js(?:\?|$)/.test(p));
 for(const path of scripts) {
- assert.ok(path.endsWith('?v=21'),path);
+ assert.ok(path.endsWith('?v=22'),path);
  const code=readFileSync(new URL(path.split('?')[0],src),'utf8');
  for(const [,dependency] of code.matchAll(/(?:from\s+|import\s*)['"]([^'"]+)['"]/g)) {
   if(!dependency.startsWith('.'))continue;
@@ -43,7 +43,7 @@ const request=async(path,mode='cors')=>{
 assert.equal(await (await request('views/','navigate')).text(),'network','Online HTML is refreshed');
 offline=true;
 assert.equal(await (await request('views/','navigate')).text(),'network','Navigation remains available offline');
-assert.equal(await (await request('scripts/modules/car.js?v=21')).text(),'release','Modules use current release cache');
+assert.equal(await (await request('scripts/modules/car.js?v=22')).text(),'release','Modules use current release cache');
 const html=readFileSync(new URL('views/index.html',src),'utf8');
 assert.ok(html.includes('controllerchange'));assert.ok(html.includes("updateViaCache:'none'"));
 console.log('PASS: complete module graph shares one release, immediate worker upgrade, cache isolation, fresh navigation and offline fallback.');

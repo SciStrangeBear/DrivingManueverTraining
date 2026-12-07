@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=21';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=21';
-import { LevelManager } from './level_manager.js?v=21';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=21';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, IDLE_CANCEL_BRAKE_SECONDS, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=22';
+import { getKeyFactor, isKeyPressed, consumeKeyPress, getKeyHoldId } from './input.js?v=22';
+import { LevelManager } from './level_manager.js?v=22';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=22';
 
 export const car = {
     x: window.innerWidth / 2,
@@ -14,6 +14,8 @@ export const car = {
     speed: 0,
     idleEnabled: false,
     idleDirection: 1, // D = 1, R = -1.
+    idleBrakeTicks: 0,
+    idleBrakeHoldId: 0,
 
     // 轨迹显示状态
     showPrediction: true,   // 预期轨迹
@@ -41,19 +43,28 @@ export function toggleIdleGear(direction) {
     if (direction!==1 && direction!==-1) return;
     car.idleEnabled = !(car.idleEnabled && car.idleDirection===direction);
     car.idleDirection = direction;
+    car.idleBrakeTicks = 0;
 }
 
 export function updateCar() {
     // 1. 动力 (应用线性加速曲线)
     const brakeTap = consumeKeyPress('b');
-    if (car.idleEnabled && (isKeyPressed('b') || brakeTap)) {
+    const brakeHeld = isKeyPressed('b');
+    const holdId = getKeyHoldId('b');
+    if (!brakeHeld || holdId!==car.idleBrakeHoldId) car.idleBrakeTicks=0;
+    car.idleBrakeHoldId=holdId;
+    if (car.idleEnabled && brakeHeld) car.idleBrakeTicks++;
+    const cancelIdle = car.idleBrakeTicks >= IDLE_CANCEL_BRAKE_SECONDS*SIMULATION_HZ;
+    if ((car.idleEnabled && (brakeHeld || brakeTap)) || (cancelIdle && brakeHeld)) {
         // Damped braking acts immediately, including a tap between simulation ticks.
         // Clamp magnitude to zero so braking can never change the travel direction.
         car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed)*.94-.004);
+        if (cancelIdle) car.idleEnabled=false;
     } else if (car.idleEnabled && !isKeyPressed('s')) {
         const target = car.idleDirection * IDLE_SPEED_KMH / SPEED_TO_KMH_FACTOR;
         car.speed += Math.max(-CAR_CONFIG.accel, Math.min(CAR_CONFIG.accel, target-car.speed));
     } else {
+        car.idleBrakeTicks=0;
         if (isKeyPressed('w')) {
             car.speed += CAR_CONFIG.accel * getKeyFactor('w');
         }

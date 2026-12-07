@@ -1,6 +1,6 @@
-import { getCarBounds } from '../geometry.js?v=21';
-import { car } from '../car.js?v=21';
-import { CAR_CONFIG } from '../config.js?v=21';
+import { getCarBounds } from '../geometry.js?v=22';
+import { car } from '../car.js?v=22';
+import { CAR_CONFIG } from '../config.js?v=22';
 
 export const Level3 = {
     name: "关卡 3: 侧方位停车",

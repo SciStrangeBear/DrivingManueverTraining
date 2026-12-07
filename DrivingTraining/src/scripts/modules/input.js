@@ -3,10 +3,12 @@ const keyTimes = {};
 const pointers = new Map();
 const keyboard = new Set();
 const presses = new Set();
+const holdIds = {};
+let holdSequence = 0;
 let initialized = false;
 function sync(key) {
     const down = keyboard.has(key) || [...pointers.values()].includes(key);
-    if (down && !keys[key]) { keyTimes[key] = performance.now(); presses.add(key); }
+    if (down && !keys[key]) { keyTimes[key] = performance.now(); presses.add(key); holdIds[key]=++holdSequence; }
     keys[key] = down;
     document.querySelectorAll(`[data-key="${key}"]`).forEach(btn => btn.classList.toggle('active',down));
 }
@@ -38,6 +40,7 @@ export function initInput() {
     });
 }
 export function isKeyPressed(key) { return !!keys[key]; }
+export function getKeyHoldId(key) { return keys[key] ? holdIds[key] : 0; }
 export function getKeyFactor(key) {
     return keys[key] ? Math.min(Math.max((performance.now()-keyTimes[key])/800,0),1) : 0;
 }

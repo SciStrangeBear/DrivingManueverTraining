@@ -26,6 +26,7 @@ CAR_CONFIG.maxSpeed = THEORETICAL_MAX_SPEED * 0.5;
 export const SIMULATION_HZ = 60;
 export const SPEED_TO_KMH_FACTOR = SIMULATION_HZ / SCALE * 3.6;
 export const IDLE_SPEED_KMH = 5;
+export const IDLE_CANCEL_BRAKE_SECONDS = 1.5;
 export const MAX_DISPLAY_SPEED_KMH = CAR_CONFIG.maxSpeed * SPEED_TO_KMH_FACTOR;
 
 export const PREDICT_CONFIG = {
