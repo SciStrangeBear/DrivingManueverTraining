@@ -4,8 +4,8 @@ import { LevelManager } from './level_manager.js';
 import { resetInput, isKeyPressed } from './input.js';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
-const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践'];
-const categories=['基础训练','进阶训练','专项训练','综合训练'];
+const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二平面综合'];
+const categories=['基础训练','进阶训练','专项训练','综合训练','考试场地'];
 function selectLevel(index) {
     LevelManager.loadLevel(index);
     setCourseDrawer(false);

@@ -7,8 +7,8 @@ let transitioning = false;
 let pendingCourse = 0;
 let hasEntered = false;
 const byId = id => document.getElementById(id);
-const titles = ['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践'];
-const descriptions = ['宽阔场地，熟悉转向与倒车','缩小空间，练习精准调整','沿路停车，掌握后轮走向','狭窄通道，组合运用驾驶技巧'];
+const titles = ['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二平面综合'];
+const descriptions = ['宽阔场地，熟悉转向与倒车','缩小空间，练习精准调整','沿路停车，掌握后轮走向','狭窄通道，组合运用驾驶技巧','按标准尺寸布置倒库、侧方、直角与 S 弯'];
 
 export function isTrainingActive() {
     return entered && !byId('help-dialog').open && !byId('level-panel').classList.contains('open');

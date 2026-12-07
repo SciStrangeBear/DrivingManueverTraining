@@ -5,6 +5,7 @@ import { Level1 } from './levels/level1.js';
 import { Level2 } from './levels/level2.js';
 import { Level3 } from './levels/level3.js';
 import { Level4 } from './levels/level4.js';
+import { Level5 } from './levels/level5.js';
 
 export const LevelManager = {
     currentLevel: null,
@@ -24,7 +25,7 @@ export const LevelManager = {
         // Expose to window for collision detection in car.js
         window.LevelManager = this;
 
-        this.levels = [Level1, Level2, Level3, Level4];
+        this.levels = [Level1, Level2, Level3, Level4, Level5];
 
         this.loadLevel(0);
         console.log("LevelManager initialized with " + this.levels.length + " levels.");
@@ -38,6 +39,7 @@ export const LevelManager = {
             resetInput();
             VictoryEffect.cleanup();
             this.currentLevel.initLines();
+            this.currentLevel.reset?.();
             car.lastRecordState = {x:-Infinity,y:-Infinity,angle:0};
             car.lastPredictTime = -Infinity;
 

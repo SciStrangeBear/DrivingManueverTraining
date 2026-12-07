@@ -22,7 +22,7 @@ export function draw(ctx, carImg) {
     ctx.fillRect(0,0,w,h);
     // Fixed framing per level; camera never follows or zooms with the car.
     const sideParking = LevelManager.levels.indexOf(LevelManager.currentLevel) === 2;
-    const bounds = sideParking ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620};
+    const bounds = LevelManager.currentLevel?.viewBounds || (sideParking ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620});
     const usableHeight=Math.max(100,h-116);
     const zoom=Math.min((w-40)/(bounds.right-bounds.left),usableHeight/(bounds.bottom-bounds.top));
     ctx.translate((w-(bounds.right-bounds.left)*zoom)/2-bounds.left*zoom,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'driving-sim-v11-image-assets';
+const CACHE_NAME = 'driving-sim-v12-level5';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
@@ -24,7 +24,8 @@ const ASSETS_TO_CACHE = [
   './scripts/modules/levels/level1.js',
   './scripts/modules/levels/level2.js',
   './scripts/modules/levels/level3.js',
-  './scripts/modules/levels/level4.js'
+  './scripts/modules/levels/level4.js',
+  './scripts/modules/levels/level5.js'
 ];
 
 // 安装 Service Worker
