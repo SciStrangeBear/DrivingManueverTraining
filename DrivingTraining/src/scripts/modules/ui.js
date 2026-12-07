@@ -1,7 +1,7 @@
-import { car } from './car.js?v=18';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=18';
-import { LevelManager } from './level_manager.js?v=18';
-import { resetInput, isKeyPressed } from './input.js?v=18';
+import { car } from './car.js?v=19';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=19';
+import { LevelManager } from './level_manager.js?v=19';
+import { resetInput, isKeyPressed } from './input.js?v=19';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
@@ -67,7 +67,7 @@ export function initUI() {
     byId('closeStageBtn').addEventListener('click',()=>byId('stage-dialog').close());
     byId('stage-dialog').addEventListener('close',()=>{resetInput();byId('stageSelectBtn').focus();});
     byId('toggleIdleBtn').addEventListener('click',()=>{car.idleEnabled=!car.idleEnabled;byId('toggleIdleBtn').blur();});
-    for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleMirrorsBtn','showMirrors'],['toggleReferenceBtn','showReference']]) {
+    for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleMirrorsBtn','showMirrors'],['toggleFrontBlindBtn','showFrontBlind']]) {
         pressed(byId(id),car[property]);
         byId(id).addEventListener('click',()=>{car[property]=!car[property];pressed(byId(id),car[property]);byId(id).blur();});
     }

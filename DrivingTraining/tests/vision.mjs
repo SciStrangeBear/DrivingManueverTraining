@@ -1,33 +1,25 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=18';
-import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=18';
+import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=19';
+import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=19';
 const data=JSON.parse(readFileSync(new URL('../design/driving-vision-data.json',import.meta.url)));
-const {eye,hood,ground,mirrors,scale}=getVisionGeometry();
+const {eye,blindZone:z,mirrors,scale}=getVisionGeometry();
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
-close(VISION.eyeHeightM,data.driver.eyeHeightM);close(VISION.eyeLeftM,data.driver.eyeLeftM);
-close(VISION.eyeBehindFrontM,data.driver.eyeBehindFrontM);close(VISION.hoodForwardM,data.hood.forwardOfEyeM);
-close(VISION.hoodHeightM,data.hood.heightM);close(VISION.mirrorAngleDegrees,data.mirrors.halfAngleDegrees);
-close(VISION.mirrorLengthM,data.mirrors.rearwardDisplayM);
-close(VISION.mirrorForwardM,data.mirrors.forwardOfEyeM);close(VISION.mirrorLateralM,data.mirrors.lateralM);
-close((ground.x-eye.x)/scale,data.groundIntersection.forwardOfEyeM);
-close(ground.y/scale,data.groundIntersection.rightOfCenterM);
-close((ground.x-(CAR_CONFIG.L+10))/scale,data.groundIntersection.aheadOfFrontM);
-close((hood.x-eye.x)*(ground.y-eye.y)-(hood.y-eye.y)*(ground.x-eye.x),0);
-for(const [origin,parallel,outer] of mirrors) {
- close(origin.y,parallel.y);close((origin.x-parallel.x)/scale,25);
- close(Math.atan(Math.abs(outer.y-origin.y)/(origin.x-outer.x))*180/Math.PI,13);
-}
-close(mirrors[0][0].x,mirrors[1][0].x);close(mirrors[0][2].y,-mirrors[1][2].y);
-const calls=[];
-const ctx=new Proxy({}, {get:(_,name)=>(...args)=>calls.push([name,...args]),set:()=>true});
-const state={x:100,y:200,angle:.75,showMirrors:false,showReference:false};
-drawVisionAids(ctx,state,.5,'mirrors');drawVisionAids(ctx,state,.5,'reference');assert.equal(calls.length,0);
-state.showMirrors=true;state.showReference=true;const before=JSON.stringify(state);
-drawVisionAids(ctx,state,.5,'mirrors');drawVisionAids(ctx,state,.5,'reference');
-assert.equal(JSON.stringify(state),before,'Aids cannot change the vehicle pose or controls');
-assert.equal(calls.filter(c=>c[0]==='arc').length,3,'Three reference points');
-assert.ok(calls.some(c=>c[0]==='rotate'&&c[1]===state.angle),'Aids rotate with body');
-assert.ok(calls.some(c=>c[0]==='setLineDash'&&c[1][0]===12),'Dash lengths compensate for zoom');
+close(VISION.frontBlindLengthM,data.frontBlindZone.longitudinalDistanceAheadOfFrontM);
+close((z[1].x-z[0].x)/scale,2.2);close(z[0].x,CAR_CONFIG.L+10);
+close((z[2].y-z[1].y)/scale,3.6);close(z[1].y/scale,-1.45);close(z[2].y/scale,2.15);
+for(const mirror of mirrors){close(mirror.radius/scale,25);close(Math.abs(mirror.endAngle-mirror.startAngle)*180/Math.PI,13);}
+const calls=[],gradients=[];
+const ctx=new Proxy({}, {get:(_,name)=>name==='createRadialGradient'? (...args)=>{const stops=[];gradients.push({args,stops});return {addColorStop:(...stop)=>stops.push(stop)};}:(...args)=>calls.push([name,...args]),set:()=>true});
+const state={x:100,y:200,angle:.75,showMirrors:false,showFrontBlind:false};
+drawVisionAids(ctx,state,.5,'mirrors');drawVisionAids(ctx,state,.5,'frontBlind');assert.equal(calls.length,0);
+state.showMirrors=true;const before=JSON.stringify(state);
+drawVisionAids(ctx,state,.5,'mirrors');assert.equal(JSON.stringify(state),before);
+assert.equal(calls.filter(c=>c[0]==='arc').length,2,'Mirrors have curved ends');
+assert.equal(gradients.length,4,'Both fill and edge use gradients for each mirror');
+for(const {stops} of gradients){const alphas=stops.map(s=>Number(s[1].match(/,([.0-9]+)\)$/)[1]));assert.ok(alphas[0]>0);assert.equal(alphas.at(-1),0);for(let i=1;i<alphas.length;i++)assert.ok(alphas[i]<=alphas[i-1]);}
+state.showMirrors=false;state.showFrontBlind=true;calls.length=0;
+drawVisionAids(ctx,state,.5,'frontBlind');assert.equal(calls.filter(c=>c[0]==='arc').length,0,'No former reference dots');assert.equal(calls.filter(c=>c[0]==='lineTo').length,3,'Blind area is a closed polygon');
+assert.ok(calls.some(c=>c[0]==='rotate'&&c[1]===state.angle));
 assert.equal(calls.filter(c=>c[0]==='save').length,calls.filter(c=>c[0]==='restore').length);
-console.log('PASS: saved parameter consistency, 13 degree mirrors, computed ground intersection, independent toggles, body rotation and immutable vehicle state.');
+console.log('PASS: 2.2 m blind zone, saved data consistency, curved mirror fields, independent monotonic fill/edge fades, independent toggles and body transforms.');

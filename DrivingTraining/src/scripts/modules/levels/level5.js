@@ -1,5 +1,5 @@
-import { car } from '../car.js?v=18';
-import { getCarBounds } from '../geometry.js?v=18';
+import { car } from '../car.js?v=19';
+import { getCarBounds } from '../geometry.js?v=19';
 
 // Recalibrate only this map: the unchanged model body width is defined as 1.8 m.
 const body=getCarBounds({x:0,y:0,angle:0});

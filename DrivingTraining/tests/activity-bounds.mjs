@@ -4,10 +4,10 @@ globalThis.window={innerWidth:1200,innerHeight:800,addEventListener:(name,fn)=>e
 globalThis.document={querySelectorAll:()=>[],getElementById:()=>null,addEventListener:()=>{}};
 globalThis.performance={now:()=>10000};
 globalThis.cancelAnimationFrame=()=>{};
-const {car,updateCar}=await import('../src/scripts/modules/car.js?v=18');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=18');
-const {getCarBounds,bodyInsideBounds,advanceWithinBounds}=await import('../src/scripts/modules/geometry.js?v=18');
-const {initInput}=await import('../src/scripts/modules/input.js?v=18');
+const {car,updateCar}=await import('../src/scripts/modules/car.js?v=19');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=19');
+const {getCarBounds,bodyInsideBounds,advanceWithinBounds}=await import('../src/scripts/modules/geometry.js?v=19');
+const {initInput}=await import('../src/scripts/modules/input.js?v=19');
 initInput();LevelManager.init();
 const bounds={left:-500,right:500,top:-500,bottom:500};
 for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2,.7])for(const direction of [-1,1]) {

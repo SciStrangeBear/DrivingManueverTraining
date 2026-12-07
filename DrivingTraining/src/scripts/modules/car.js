@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=18';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=18';
-import { LevelManager } from './level_manager.js?v=18';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=18';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=19';
+import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=19';
+import { LevelManager } from './level_manager.js?v=19';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=19';
 
 export const car = {
     x: window.innerWidth / 2,
@@ -24,7 +24,7 @@ export const car = {
     predictedTrails: { fl: [], fr: [], rl: [], rr: [] },
     lastPredictTime: 0,
     showMirrors: false,
-    showReference: false
+    showFrontBlind: false
 };
 
 // Make car globally available for debug and level manager if needed (though we should avoid global state if possible, LevelManager currently relies on window.car)

@@ -1,46 +1,50 @@
-import { CAR_CONFIG } from './config.js?v=18';
+import { CAR_CONFIG } from './config.js?v=19';
 
-// Confirmed assumptions and calculations are saved in design/driving-vision-data.json.
-export const VISION = Object.freeze({widthM:1.8, eyeHeightM:1.15, eyeLeftM:.35,
-    eyeBehindFrontM:2.2, hoodForwardM:1.35, hoodHeightM:.8,
-    mirrorForwardM:.45, mirrorLateralM:.9, mirrorAngleDegrees:13, mirrorLengthM:25});
+// Confirmed parameters and modeling limits: design/driving-vision-data.json.
+export const VISION = Object.freeze({widthM:1.8, eyeLeftM:.35, eyeBehindFrontM:2.2,
+    frontBlindLengthM:2.2, mirrorForwardM:.45, mirrorLateralM:.9,
+    mirrorAngleDegrees:13, mirrorLengthM:25});
 
 export function getVisionGeometry() {
     const scale=(CAR_CONFIG.W+10)/VISION.widthM;
-    const eyeX=CAR_CONFIG.L+10-VISION.eyeBehindFrontM*scale;
-    const eye={x:eyeX,y:-VISION.eyeLeftM*scale};
-    const hood={x:eyeX+VISION.hoodForwardM*scale,y:0};
-    const t=VISION.eyeHeightM/(VISION.eyeHeightM-VISION.hoodHeightM);
-    const ground={x:eye.x+t*(hood.x-eye.x),y:eye.y+t*(hood.y-eye.y)};
-    const length=VISION.mirrorLengthM*scale;
-    const spread=length*Math.tan(VISION.mirrorAngleDegrees*Math.PI/180);
-    const mirrors=[-1,1].map(side=>{
-        const origin={x:eyeX+VISION.mirrorForwardM*scale,y:side*VISION.mirrorLateralM*scale};
-        return [origin,{x:origin.x-length,y:origin.y},{x:origin.x-length,y:origin.y+side*spread}];
-    });
-    return {eye,hood,ground,mirrors,scale};
+    const front=CAR_CONFIG.L+10;
+    const eye={x:front-VISION.eyeBehindFrontM*scale,y:-VISION.eyeLeftM*scale};
+    const near=[{x:front,y:-VISION.widthM*scale/2},{x:front,y:VISION.widthM*scale/2}];
+    const ratio=1+VISION.frontBlindLengthM/VISION.eyeBehindFrontM;
+    const far=near.map(p=>({x:front+VISION.frontBlindLengthM*scale,y:eye.y+(p.y-eye.y)*ratio}));
+    const blindZone=[near[0],far[0],far[1],near[1]];
+    const mirrors=[-1,1].map(side=>({
+        origin:{x:eye.x+VISION.mirrorForwardM*scale,y:side*VISION.mirrorLateralM*scale},
+        radius:VISION.mirrorLengthM*scale,
+        startAngle:Math.PI,endAngle:Math.PI-side*VISION.mirrorAngleDegrees*Math.PI/180,
+        anticlockwise:side===1
+    }));
+    return {eye,blindZone,mirrors,scale};
 }
 
 export function drawVisionAids(ctx,state,zoom,layer) {
-    if(layer==='mirrors'?!state.showMirrors:!state.showReference)return;
-    const {eye,hood,ground,mirrors}=getVisionGeometry();
+    if(layer==='mirrors'?!state.showMirrors:!state.showFrontBlind)return;
+    const {blindZone,mirrors}=getVisionGeometry();
     ctx.save();ctx.translate(state.x,state.y);ctx.rotate(state.angle);
     ctx.lineWidth=1/zoom;
     if(layer==='mirrors') {
-        ctx.fillStyle='rgba(69,142,177,0.12)';ctx.strokeStyle='rgba(48,111,143,0.65)';
-        for(const points of mirrors) {
-            ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
-            for(const point of points.slice(1))ctx.lineTo(point.x,point.y);
+        for(const {origin,radius,startAngle,endAngle,anticlockwise} of mirrors) {
+            const gradient=(rgb,alpha)=>{
+                const g=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,radius);
+                for(const [offset,factor] of [[0,1],[.35,.65],[.7,.22],[1,0]])g.addColorStop(offset,`rgba(${rgb},${alpha*factor})`);
+                return g;
+            };
+            ctx.fillStyle=gradient('69,142,177',.18);
+            ctx.strokeStyle=gradient('48,111,143',.65);
+            ctx.beginPath();ctx.moveTo(origin.x,origin.y);
+            ctx.arc(origin.x,origin.y,radius,startAngle,endAngle,anticlockwise);
             ctx.closePath();ctx.fill();ctx.stroke();
         }
     } else {
-        ctx.strokeStyle='#b16e22';ctx.fillStyle='#b16e22';
-        ctx.lineWidth=1.5/zoom;ctx.setLineDash([6/zoom,5/zoom]);
-        ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(hood.x,hood.y);ctx.lineTo(ground.x,ground.y);ctx.stroke();
-        ctx.setLineDash([]);
-        for(const point of [eye,hood,ground]) {
-            ctx.beginPath();ctx.arc(point.x,point.y,3/zoom,0,Math.PI*2);ctx.fill();
-        }
+        ctx.fillStyle='rgba(177,110,34,0.16)';ctx.strokeStyle='rgba(153,93,28,0.65)';
+        ctx.beginPath();ctx.moveTo(blindZone[0].x,blindZone[0].y);
+        for(const point of blindZone.slice(1))ctx.lineTo(point.x,point.y);
+        ctx.closePath();ctx.fill();ctx.stroke();
     }
     ctx.restore();
 }
