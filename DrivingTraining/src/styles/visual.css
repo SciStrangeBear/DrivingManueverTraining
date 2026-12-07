@@ -22,3 +22,5 @@
 @media(max-width:450px){.brand-mark,.entry-brand-mark{min-width:52px;font-size:10px;height:30px;padding:0 8px}#homeBtn{font-size:10px;padding:0 8px}.brand strong{font-size:14px}.brand{gap:8px}}
 
 .stage-options{display:grid;gap:10px;margin-top:22px}.stage-options button{text-align:left;min-height:44px}.stage-options button[aria-pressed=true]{background:#efeee7;border-color:#959b87;color:#4f5944}#stageSelectBtn{margin-left:auto}.dashboard:has(#stageSelectBtn:not([hidden])){gap:16px}.dashboard:has(#stageSelectBtn:not([hidden])) .keyboard-hint{display:none}@media(max-width:800px){.dashboard:has(#stageSelectBtn:not([hidden])){flex-wrap:wrap;gap:10px}.dashboard:has(#stageSelectBtn:not([hidden])) #stageSelectBtn{margin-left:auto}.dashboard:has(#stageSelectBtn:not([hidden])) #resetBtn{margin-left:0}}
+
+button.mode-badge{cursor:pointer;font-family:inherit}button.mode-badge::after{content:"⇄";margin-left:7px}button.mode-badge:hover{background:#efeee7}button.mode-badge:focus-visible{outline:2px solid #858c75;outline-offset:3px}

@@ -1,7 +1,7 @@
-import { car } from './car.js?v=16';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=16';
-import { LevelManager } from './level_manager.js?v=16';
-import { resetInput, isKeyPressed } from './input.js?v=16';
+import { car } from './car.js?v=17';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=17';
+import { LevelManager } from './level_manager.js?v=17';
+import { resetInput, isKeyPressed } from './input.js?v=17';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
@@ -33,7 +33,13 @@ function updateMode() {
     const practice = CAR_CONFIG.gameMode==='practice';
     pressed(byId('btn-practice'),practice); pressed(byId('btn-real'),!practice);
     byId('difficulty-label').textContent=practice?'练习模式':'真实模式';
+    byId('difficulty-label').title=practice?'切换到真实模式':'切换到练习模式';
     byId('mode-description').textContent=practice?'压线提示，可继续调整':'压线后返回起点，重新练习';
+}
+function setMode(mode) {
+    CAR_CONFIG.gameMode=mode;
+    try {localStorage.setItem('driving_game_mode',mode);}catch{}
+    updateMode();
 }
 export function initUI() {
     const select=byId('level-select'), cards=byId('level-cards');
@@ -67,7 +73,11 @@ export function initUI() {
     }
     try { const saved=localStorage.getItem('driving_game_mode'); if(['practice','real'].includes(saved)) CAR_CONFIG.gameMode=saved; } catch {}
     for(const [id,mode] of [['btn-practice','practice'],['btn-real','real']]) byId(id).addEventListener('click',()=>{
-        CAR_CONFIG.gameMode=mode; try {localStorage.setItem('driving_game_mode',mode);}catch{} updateMode();byId(id).blur();
+        setMode(mode);byId(id).blur();
+    });
+    byId('difficulty-label').addEventListener('click',()=>{
+        setMode(CAR_CONFIG.gameMode==='practice'?'real':'practice');
+        byId('difficulty-label').blur();
     });
     updateMode();
     byId('coursesBtn').setAttribute('aria-expanded','false');

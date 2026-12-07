@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=16';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=16';
-import { LevelManager } from './level_manager.js?v=16';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=16';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=17';
+import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=17';
+import { LevelManager } from './level_manager.js?v=17';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=17';
 
 // --- 轨迹队列类 (基于 TypedArray 的环形缓冲区) ---
 class TrajectoryQueue {
