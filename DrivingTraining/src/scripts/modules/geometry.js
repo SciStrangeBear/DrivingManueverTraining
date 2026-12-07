@@ -1,4 +1,4 @@
-import { CAR_CONFIG } from './config.js';
+import { CAR_CONFIG } from './config.js?v=16';
 
 // Rear axle is the shared origin for motion, collision and parking checks.
 export function getCarBounds(state) {

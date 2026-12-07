@@ -1,7 +1,7 @@
-import { car } from './car.js';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js';
-import { LevelManager } from './level_manager.js';
-import { resetInput, isKeyPressed } from './input.js';
+import { car } from './car.js?v=16';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=16';
+import { LevelManager } from './level_manager.js?v=16';
+import { resetInput, isKeyPressed } from './input.js?v=16';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];

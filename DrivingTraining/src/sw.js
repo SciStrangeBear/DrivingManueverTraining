@@ -1,31 +1,31 @@
-const CACHE_NAME = 'driving-sim-v15-bounds';
+const CACHE_NAME = 'driving-sim-v16-startup';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
-  './styles/visual.css?v=15',
-  './scripts/main.js?v=15',
-  './scripts/modules/car.js',
-  './scripts/modules/config.js',
-  './scripts/modules/input.js',
-  './scripts/modules/level_manager.js',
-  './scripts/modules/renderer.js',
-  './scripts/modules/ui.js?v=15',
-  './scripts/modules/entry.js?v=15',
-  './scripts/modules/geometry.js',
-  './scripts/modules/clock.js',
-  './scripts/modules/VictoryEffect.js',
+  './styles/visual.css?v=16',
+  './scripts/main.js?v=16',
+  './scripts/modules/car.js?v=16',
+  './scripts/modules/config.js?v=16',
+  './scripts/modules/input.js?v=16',
+  './scripts/modules/level_manager.js?v=16',
+  './scripts/modules/renderer.js?v=16',
+  './scripts/modules/ui.js?v=16',
+  './scripts/modules/entry.js?v=16',
+  './scripts/modules/geometry.js?v=16',
+  './scripts/modules/clock.js?v=16',
+  './scripts/modules/VictoryEffect.js?v=16',
   './assets/images/car.png',
   './manifest.json',
   './assets/icons/icon-192x192.png',
   './assets/icons/icon-512x512.png',
-  './scripts/modules/levels/level1.js',
-  './scripts/modules/levels/level2.js',
-  './scripts/modules/levels/level3.js',
-  './scripts/modules/levels/level4.js',
-  './scripts/modules/levels/level5.js'
+  './scripts/modules/levels/level1.js?v=16',
+  './scripts/modules/levels/level2.js?v=16',
+  './scripts/modules/levels/level3.js?v=16',
+  './scripts/modules/levels/level4.js?v=16',
+  './scripts/modules/levels/level5.js?v=16'
 ];
 
 // 安装 Service Worker
@@ -36,6 +36,7 @@ self.addEventListener('install', (event) => {
         console.log('Opened cache');
         return cache.addAll(ASSETS_TO_CACHE.map(path => new Request(path, { cache: 'reload' })));
       })
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -45,26 +46,36 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('driving-sim-') && cacheName !== CACHE_NAME) {
             return caches.delete(cacheName);
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
 });
 
 // 拦截网络请求
 self.addEventListener('fetch', (event) => {
+  if(event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  const page=event.request.mode === 'navigate';
   event.respondWith(
-    caches.match(event.request)
-      .then((response) => {
-        // 如果命中缓存，直接返回
-        if (response) {
+    caches.open(CACHE_NAME).then(async cache => {
+      // HTML must update online; versioned modules are read only from this release.
+      if(page) {
+        try {
+          const response=await fetch(event.request,{cache:'no-store'});
+          if(!response.ok)throw new Error('Page unavailable');
+          await cache.put(event.request,response.clone());
           return response;
+        } catch(error) {
+          const cached=await cache.match(event.request) || await cache.match('./views/index.html');
+          if(cached)return cached;
+          throw error;
         }
-        // 否则发起网络请求
-        return fetch(event.request);
-      })
+      }
+      const cached=await cache.match(event.request);
+      return cached || fetch(event.request);
+    })
   );
 });

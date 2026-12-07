@@ -1,6 +1,6 @@
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js';
-import { car } from './car.js';
-import { LevelManager } from './level_manager.js';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=16';
+import { car } from './car.js?v=16';
+import { LevelManager } from './level_manager.js?v=16';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;

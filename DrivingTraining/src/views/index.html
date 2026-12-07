@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=15"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fbfaf7"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=16"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fbfaf7"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
 <body class="at-entry">
 <section id="entry-screen" class="entry-screen" aria-label="驾驶练习室入口">
 
@@ -27,7 +27,7 @@
 </div>
 <dialog id="stage-dialog" aria-labelledby="stage-dialog-title"><h2 id="stage-dialog-title">选择阶段</h2><p>每个阶段独立练习、独立通关。切换后重新开始当前项目。</p><div id="stage-options" class="stage-options"></div><button id="closeStageBtn" class="primary-btn">关闭</button></dialog>
 <dialog id="help-dialog"><div class="eyebrow">DRIVING GUIDE</div><h2>操作指南</h2><p>按住按键逐渐加速或转向，松开油门会自然减速。开启“怠速”后自动前进至 5 km/h；按住 S 可刹车或倒车，松开后恢复怠速。到达活动边界、切换关卡、重试或通关后怠速关闭。</p><dl><dt>W / S</dt><dd>前进 / 刹车与倒车</dd><dt>A / D</dt><dd>向左 / 向右转向</dd><dt>Q / E</dt><dd>左满舵 / 右满舵，0.5 秒平滑完成</dd><dt>T</dt><dd>0.5 秒内平滑回正，转向可随时接管</dd></dl><p>练习模式压线时闪烁提示；真实模式压线会回到起点。预测线表示保持当前转角时的轮迹。</p><button id="closeHelpBtn" class="primary-btn">知道了</button></dialog>
-<script type="module" src="../scripts/main.js?v=15"></script><script>
+<script type="module" src="../scripts/main.js?v=16"></script><script>
 if ('serviceWorker' in navigator) {
  if (['127.0.0.1','localhost'].includes(location.hostname)) {
   // Local testing always loads edited assets, without an old offline cache.
@@ -38,6 +38,12 @@ if ('serviceWorker' in navigator) {
     sessionStorage.setItem('driving-dev-reloaded','1'); location.reload();
    }
   });
- } else { navigator.serviceWorker.register('../sw.js').catch(console.warn); }
+ } else {
+  let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(!reloading){reloading=true;location.reload();}
+  });
+  navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(console.warn);
+ }
 }
 </script></body></html>

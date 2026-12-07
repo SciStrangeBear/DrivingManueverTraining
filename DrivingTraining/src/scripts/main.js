@@ -1,11 +1,11 @@
-import { initEntry, isTrainingActive } from './modules/entry.js?v=15';
-import { createStepper } from './modules/clock.js';
-import { updateCar } from './modules/car.js';
-import { draw } from './modules/renderer.js';
-import { initInput } from './modules/input.js';
-import { initUI, updateUI } from './modules/ui.js?v=15';
-import { LevelManager } from './modules/level_manager.js';
-import { VictoryEffect } from './modules/VictoryEffect.js';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=16';
+import { createStepper } from './modules/clock.js?v=16';
+import { updateCar } from './modules/car.js?v=16';
+import { draw } from './modules/renderer.js?v=16';
+import { initInput } from './modules/input.js?v=16';
+import { initUI, updateUI } from './modules/ui.js?v=16';
+import { LevelManager } from './modules/level_manager.js?v=16';
+import { VictoryEffect } from './modules/VictoryEffect.js?v=16';
 
 const canvas = document.getElementById('simCanvas');
 if (!canvas) {
@@ -26,11 +26,8 @@ carImg.src = new URL('../assets/images/car.png', import.meta.url).href;
 let isInitialized = false;
 
 // 延迟一点启动，确保DOM完全就绪
-window.addEventListener('load', () => {
-    if (!isInitialized) {
-        init();
-    }
-});
+if (document.readyState === 'complete') init();
+else window.addEventListener('load', init, {once:true});
 
 carImg.onload = () => {
     console.log("Resource loaded");
