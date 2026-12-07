@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js';
 import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js';
 import { LevelManager } from './level_manager.js';
-import { advancePose, lineHitsBody } from './geometry.js';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js';
 
 // --- 轨迹队列类 (基于 TypedArray 的环形缓冲区) ---
 class TrajectoryQueue {
@@ -115,7 +115,7 @@ export function setAutoCentering(enabled) {
 export function updateCar() {
     // 1. 动力 (应用线性加速曲线)
     if (car.idleEnabled && !isKeyPressed('s')) {
-        const target = 10 / SPEED_TO_KMH_FACTOR;
+        const target = IDLE_SPEED_KMH / SPEED_TO_KMH_FACTOR;
         car.speed += Math.max(-CAR_CONFIG.accel, Math.min(CAR_CONFIG.accel, target-car.speed));
     } else {
         if (isKeyPressed('w')) {
@@ -164,7 +164,10 @@ export function updateCar() {
     }
 
     // 4. 物理运动 (阿克曼/单车模型微分方程)
-    advancePose(car, car.speed, car.steerAngle);
+    if (advanceWithinBounds(car, car.speed, car.steerAngle, LevelManager.activityBounds)) {
+        car.speed = 0;
+        car.idleEnabled = false;
+    }
 
     // 5. 碰撞检测与物理反馈 (普通模式)
     checkCollision();

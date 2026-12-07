@@ -29,11 +29,23 @@ for(let index=0;index<4;index++) {
  if(index>=2){
   park();assert.equal(level.checkVictoryCondition(),false,'Must traverse this stage before parking');
   for(const [x,y] of level.gates.slice(0,index===2?3:undefined)){Object.assign(car,{x:x*s,y:y*s});level.checkVictoryCondition();}
+  if(index===3){
+   Object.assign(car,{x:zone.x+zone.width/2,y:zone.y-11,angle:-Math.PI/2});
+   assert.equal(level.checkVictoryCondition(),false,'Cannot skip entering the green finish area');
+  }
  }
- park();assert.equal(level.checkVictoryCondition(),true,`Only stage ${index+1} objective required`);
+ park();assert.equal(level.checkVictoryCondition(),index!==3,`Stage ${index+1} completion condition`);
  if(index===1){assert.equal(level.start.angle,0);assert.ok(level.start.x<level.side.x);assert.ok(level.side.y>level.start.y,'Bay is on driver right');}
  if(index>=2)assert.equal(level.start.angle,-Math.PI/2,'Enter upward from below');
- if(index===3){car.speed=10/SPEED_TO_KMH_FACTOR;assert.equal(LevelManager.update(1/60),true,'Moving car completes immediately without a parking hold');}
+ if(index===3){
+  car.speed=5/SPEED_TO_KMH_FACTOR;
+  assert.equal(LevelManager.update(1/60),false,'Being entirely inside green does not complete the stage');
+  car.y=zone.y-9;
+  assert.equal(LevelManager.update(1/60),false,'Rear of car must clear the far edge');
+  car.y=zone.y-11;car.idleEnabled=true;
+  assert.equal(LevelManager.update(1/60),true,'Moving car passing completely beyond green completes immediately');
+  assert.equal(car.idleEnabled,false,'Completion switches idle off');
+ }
  else assert.equal(LevelManager.update(1/60),false,'Parking stages still require a hold');
  if(index===3)assert.equal(LevelManager.completed,true);
  LevelManager.completed=false;LevelManager.parkedTime=0;

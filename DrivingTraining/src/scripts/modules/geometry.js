@@ -21,6 +21,29 @@ export function advancePose(state, distance, steer) {
     state.angle = next;
 }
 
+export function bodyInsideBounds(state, bounds) {
+    return getCarBounds(state).every(p => p.x >= bounds.left && p.x <= bounds.right && p.y >= bounds.top && p.y <= bounds.bottom);
+}
+
+// Keep the entire body inside the activity area, including while reversing or turning.
+export function advanceWithinBounds(state, distance, steer, bounds) {
+    if (!bounds) { advancePose(state, distance, steer); return false; }
+    const start = {x:state.x,y:state.y,angle:state.angle};
+    const next = {...start};
+    advancePose(next, distance, steer);
+    if (bodyInsideBounds(next, bounds)) { Object.assign(state,next); return false; }
+    let low=0, high=1;
+    for(let i=0;i<32;i++) {
+        const mid=(low+high)/2, pose={...start};
+        advancePose(pose, distance*mid, steer);
+        if(bodyInsideBounds(pose,bounds)) low=mid;
+        else high=mid;
+    }
+    Object.assign(state,start);
+    advancePose(state,distance*low,steer);
+    return true;
+}
+
 export function lineHitsBody(line, state) {
     // Transform segment into car-local space, then clip against the body AABB.
     const c=Math.cos(state.angle), s=Math.sin(state.angle);

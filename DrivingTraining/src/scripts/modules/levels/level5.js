@@ -29,7 +29,7 @@ export const Level5={
     side:box(29,9.7,1.5*CAR_LENGTH+1,2.5),
     finish:box(47.88,21.5,3.5,4.4),
     lines:[],curve:[],phase:0,checkpoint:0,hold:0,
-    reset(){this.phase=0;this.checkpoint=0;this.hold=0;},
+    reset(){this.phase=0;this.checkpoint=0;this.hold=0;this.finishEntered=false;},
     initLines(){
         this.lines=[];this.curve=[];
         const line=(x1,y1,x2,y2)=>this.lines.push({x1:u(x1),y1:u(y1),x2:u(x2),y2:u(y2),color:'white',isColliding:false,flashTimer:0});
@@ -72,7 +72,8 @@ export const Level5={
         const finished=this.checkpoint>=(this.stageIndex===2?3:this.gates.length);
         if(!finished)return false;
         if(this.stageIndex===2)return inside(box(14.5,23,5.5,3.6)) && Math.abs(car.speed)<.1;
-        return inside(this.finish);
+        if(inside(this.finish))this.finishEntered=true;
+        return this.finishEntered && getCarBounds(car).every(p=>p.x>=this.finish.x && p.x<=this.finish.x+this.finish.width && p.y<=this.finish.y);
     },
     draw(ctx){
         ctx.save();ctx.fillStyle='#e0e0e0';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);

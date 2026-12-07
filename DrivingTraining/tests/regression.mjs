@@ -110,16 +110,17 @@ console.log('PASS: Q/E/T share 0.5 s easing from all starting angles, including 
 // Idle reaches and holds the same displayed speed at every render rate.
 for(const fps of [30,60,120,144]) {
  LevelManager.loadLevel(0);Object.assign(car,{x:-10000,y:-10000,angle:0,idleEnabled:true});
+ LevelManager.activityBounds={left:-20000,right:20000,top:-20000,bottom:20000};
  const clock=createStepper(()=>updateCar());
  for(let frame=0;frame<=fps*2;frame++)clock.tick(frame*1000/fps);
- assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-10)<1e-10,'Idle holds 10 km/h without W');
+ assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-5)<1e-10,'Idle holds 5 km/h without W');
  down('w');now+=1000;for(let i=0;i<60;i++)updateCar();up('w');
- assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-10)<1e-10,'W does not exceed idle target');
+ assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-5)<1e-10,'W does not exceed idle target');
  down('s');now+=1000;for(let i=0;i<60;i++)updateCar();
  assert.ok(car.speed<0,'S can brake and reverse while idle is on');up('s');
  for(let i=0;i<60;i++)updateCar();
- assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-10)<1e-10,'Release S resumes idle');
+ assert.ok(Math.abs(car.speed*SPEED_TO_KMH_FACTOR-5)<1e-10,'Release S resumes idle');
  car.idleEnabled=false;const prior=car.speed;updateCar();assert.ok(car.speed<prior,'Disabling idle restores coasting');
  car.idleEnabled=true;LevelManager.loadLevel(0);assert.equal(car.idleEnabled,false,'Retry switches idle off');
 }
-console.log('PASS: 10 km/h idle at all render rates, manual braking/reverse, resume, coasting and reset.');
+console.log('PASS: 5 km/h idle at all render rates, manual braking/reverse, resume, coasting and reset.');

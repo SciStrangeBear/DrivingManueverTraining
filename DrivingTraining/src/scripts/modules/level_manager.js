@@ -12,6 +12,7 @@ export const LevelManager = {
     levels: [],
     completed: false,
     parkedTime: 0,
+    activityBounds: null,
 
     update: function(dt) {
         if (this.completed || !this.currentLevel) return false;
@@ -36,6 +37,9 @@ export const LevelManager = {
     loadLevel: function(index) {
         if (index >= 0 && index < this.levels.length) {
             this.currentLevel = this.levels[index];
+            // Fixed world coordinates: leave a 240 px buffer beyond the training frame.
+            const view=this.currentLevel.viewBounds || (index===2 ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620});
+            this.activityBounds={left:view.left-240,right:view.right+240,top:view.top-240,bottom:view.bottom+240};
             this.completed = false;
             this.parkedTime = 0;
             resetInput();
