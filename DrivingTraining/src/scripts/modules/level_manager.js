@@ -1,11 +1,11 @@
-import { resetInput } from './input.js?v=19';
-import { VictoryEffect } from './VictoryEffect.js?v=19';
-import { car } from './car.js?v=19';
-import { Level1 } from './levels/level1.js?v=19';
-import { Level2 } from './levels/level2.js?v=19';
-import { Level3 } from './levels/level3.js?v=19';
-import { Level4 } from './levels/level4.js?v=19';
-import { Level5 } from './levels/level5.js?v=19';
+import { resetInput } from './input.js?v=20';
+import { VictoryEffect } from './VictoryEffect.js?v=20';
+import { car } from './car.js?v=20';
+import { Level1 } from './levels/level1.js?v=20';
+import { Level2 } from './levels/level2.js?v=20';
+import { Level3 } from './levels/level3.js?v=20';
+import { Level4 } from './levels/level4.js?v=20';
+import { Level5 } from './levels/level5.js?v=20';
 
 export const LevelManager = {
     currentLevel: null,
@@ -54,6 +54,7 @@ export const LevelManager = {
             car.angle = this.currentLevel.start.angle;
             car.speed = 0;
             car.idleEnabled = false;
+            car.idleDirection = 1;
             car.steerAngle = 0;
             car.previousSteerAngle = 0;
             car.steeringReturn = null;

@@ -21,7 +21,7 @@ export function initInput() {
     window.addEventListener('keydown', e => {
         if (e.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
         const key=e.key.toLowerCase();
-        if (!'wasdqet'.includes(key) || key.length!==1) return;
+        if (!'wasdqetb'.includes(key) || key.length!==1) return;
         e.preventDefault(); keyboard.add(key); sync(key);
     });
     window.addEventListener('keyup', e => { const key=e.key.toLowerCase(); keyboard.delete(key); sync(key); });

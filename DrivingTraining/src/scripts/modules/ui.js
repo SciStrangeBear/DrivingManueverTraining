@@ -1,7 +1,7 @@
-import { car } from './car.js?v=19';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=19';
-import { LevelManager } from './level_manager.js?v=19';
-import { resetInput, isKeyPressed } from './input.js?v=19';
+import { car } from './car.js?v=20';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=20';
+import { LevelManager } from './level_manager.js?v=20';
+import { resetInput, isKeyPressed } from './input.js?v=20';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
@@ -67,6 +67,9 @@ export function initUI() {
     byId('closeStageBtn').addEventListener('click',()=>byId('stage-dialog').close());
     byId('stage-dialog').addEventListener('close',()=>{resetInput();byId('stageSelectBtn').focus();});
     byId('toggleIdleBtn').addEventListener('click',()=>{car.idleEnabled=!car.idleEnabled;byId('toggleIdleBtn').blur();});
+    for(const [id,direction] of [['idleDriveBtn',1],['idleReverseBtn',-1]]) {
+        byId(id).addEventListener('click',()=>{car.idleDirection=direction;car.idleEnabled=true;byId(id).blur();});
+    }
     for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleMirrorsBtn','showMirrors'],['toggleFrontBlindBtn','showFrontBlind']]) {
         pressed(byId(id),car[property]);
         byId(id).addEventListener('click',()=>{car[property]=!car[property];pressed(byId(id),car[property]);byId(id).blur();});
@@ -95,7 +98,7 @@ export function initUI() {
         }
     });
     byId('helpBtn').addEventListener('click',()=>{resetInput();byId('help-dialog').showModal();});
-    byId('help-dialog').addEventListener('keydown',event=>{if(['w','a','s','d','q','e','t'].includes(event.key.toLowerCase())) event.stopPropagation();});
+    byId('help-dialog').addEventListener('keydown',event=>{if(['w','a','s','d','q','e','t','b'].includes(event.key.toLowerCase())) event.stopPropagation();});
     byId('closeHelpBtn').addEventListener('click',()=>byId('help-dialog').close());
     byId('help-dialog').addEventListener('close',()=>byId('helpBtn').blur());
 }
@@ -106,6 +109,8 @@ export function updateUI(alpha = 1) {
     byId('wheel-degrees').textContent = `${Math.abs(wheelDegrees)<0.5 ? 0 : Math.round(wheelDegrees)}°`;
     const speed=Math.abs(car.speed)*SPEED_TO_KMH_FACTOR;
     pressed(byId('toggleIdleBtn'),car.idleEnabled);
+    pressed(byId('idleDriveBtn'),car.idleEnabled && car.idleDirection===1);
+    pressed(byId('idleReverseBtn'),car.idleEnabled && car.idleDirection===-1);
     byId('speed').textContent=speed.toFixed(1);
     byId('angle').textContent=(car.steerAngle*180/Math.PI).toFixed(1);
     byId('steer-icon').textContent=Math.abs(car.steerAngle)<0.01?'↟':car.steerAngle<0?'↶':'↷';

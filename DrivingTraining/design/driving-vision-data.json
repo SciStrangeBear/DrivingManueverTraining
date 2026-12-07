@@ -60,15 +60,15 @@
     "frontBlindFill": "rgba(177,110,34,0.16)"
   },
   "source": "GB 15084—2022, III类外后视镜: 20 m/4 m and 4 m/1 m ground field requirements. https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=6578AB2E41D80E9AB75A7D151EC3E6C4",
-  "assumptions": "前盲区为用户指定 2.2 m 纵向距离的参数化地面区域，不含 A 柱或物体高度遮挡；后视镜为依据国标地面范围推算的二维示意，不模拟曲率、垂直视野和遮挡。原机盖参考线逻辑已取消。",
+  "assumptions": "前盲区为用户指定 2.8 m 纵向距离的参数化地面区域，不含 A 柱或物体高度遮挡；后视镜为依据国标地面范围推算的二维示意，不模拟曲率、垂直视野和遮挡。原机盖参考线逻辑已取消。",
   "mapping": "以未修改的碰撞车身宽 82 世界像素对应 1.8 m，所有关卡辅助图形使用 45.555556 px/m；以模型车头为参考锚定眼点。4.5 m 是视线参考车长，现有贴图、轴距、碰撞车长没有重新标定。",
   "frontBlindZone": {
-    "longitudinalDistanceAheadOfFrontM": 2.2,
-    "shape": "车头宽度为近边，眼点至车头左右端的俯视射线为侧边，车头前 2.2 m 横截面为远边。",
+    "longitudinalDistanceAheadOfFrontM": 2.8,
+    "shape": "车头宽度为近边，眼点至车头左右端的俯视射线为侧边，车头前 2.8 m 横截面为远边。",
     "nearWidthM": 1.8,
-    "farWidthM": 3.6,
-    "farLeftOfCenterM": 1.45,
-    "farRightOfCenterM": 2.15,
+    "farWidthM": 4.090909090909091,
+    "farLeftOfCenterM": 1.6,
+    "farRightOfCenterM": 2.4909090909090907,
     "basis": "用户指定纵向距离；横向边界为左舵眼点和车头两端的参数化投影，不是车型三维实测。"
   }
 }

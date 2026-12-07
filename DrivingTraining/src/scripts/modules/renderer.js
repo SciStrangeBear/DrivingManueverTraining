@@ -1,7 +1,7 @@
-import { drawVisionAids } from './vision.js?v=19';
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=19';
-import { car } from './car.js?v=19';
-import { LevelManager } from './level_manager.js?v=19';
+import { drawVisionAids } from './vision.js?v=20';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=20';
+import { car } from './car.js?v=20';
+import { LevelManager } from './level_manager.js?v=20';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;

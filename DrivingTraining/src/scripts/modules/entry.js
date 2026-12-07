@@ -1,6 +1,6 @@
-import { LevelManager } from './level_manager.js?v=19';
-import { resetInput } from './input.js?v=19';
-import { VictoryEffect } from './VictoryEffect.js?v=19';
+import { LevelManager } from './level_manager.js?v=20';
+import { resetInput } from './input.js?v=20';
+import { VictoryEffect } from './VictoryEffect.js?v=20';
 
 let entered = false;
 let transitioning = false;
@@ -67,7 +67,7 @@ export function initEntry() {
     byId('entryHomeBtn').addEventListener('click',()=>{returnHome();byId('entry-screen').scrollTop=0;});
     // Prevent driving keys from being queued behind the entrance or modal.
     window.addEventListener('keydown',event=>{
-        if (!isTrainingActive() && ['w','a','s','d','q','e','t'].includes(event.key.toLowerCase())) {
+        if (!isTrainingActive() && ['w','a','s','d','q','e','t','b'].includes(event.key.toLowerCase())) {
             event.preventDefault();event.stopImmediatePropagation();
         }
     },true);

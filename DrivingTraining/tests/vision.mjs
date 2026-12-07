@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=19';
-import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=19';
+import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=20';
+import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=20';
 const data=JSON.parse(readFileSync(new URL('../design/driving-vision-data.json',import.meta.url)));
 const {eye,blindZone:z,mirrors,scale}=getVisionGeometry();
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 close(VISION.frontBlindLengthM,data.frontBlindZone.longitudinalDistanceAheadOfFrontM);
-close((z[1].x-z[0].x)/scale,2.2);close(z[0].x,CAR_CONFIG.L+10);
-close((z[2].y-z[1].y)/scale,3.6);close(z[1].y/scale,-1.45);close(z[2].y/scale,2.15);
+close((z[1].x-z[0].x)/scale,2.8);close(z[0].x,CAR_CONFIG.L+10);
+close((z[2].y-z[1].y)/scale,data.frontBlindZone.farWidthM);close(z[1].y/scale,-data.frontBlindZone.farLeftOfCenterM);close(z[2].y/scale,data.frontBlindZone.farRightOfCenterM);
 for(const mirror of mirrors){close(mirror.radius/scale,25);close(Math.abs(mirror.endAngle-mirror.startAngle)*180/Math.PI,13);}
 const calls=[],gradients=[];
 const ctx=new Proxy({}, {get:(_,name)=>name==='createRadialGradient'? (...args)=>{const stops=[];gradients.push({args,stops});return {addColorStop:(...stop)=>stops.push(stop)};}:(...args)=>calls.push([name,...args]),set:()=>true});
@@ -22,4 +22,4 @@ state.showMirrors=false;state.showFrontBlind=true;calls.length=0;
 drawVisionAids(ctx,state,.5,'frontBlind');assert.equal(calls.filter(c=>c[0]==='arc').length,0,'No former reference dots');assert.equal(calls.filter(c=>c[0]==='lineTo').length,3,'Blind area is a closed polygon');
 assert.ok(calls.some(c=>c[0]==='rotate'&&c[1]===state.angle));
 assert.equal(calls.filter(c=>c[0]==='save').length,calls.filter(c=>c[0]==='restore').length);
-console.log('PASS: 2.2 m blind zone, saved data consistency, curved mirror fields, independent monotonic fill/edge fades, independent toggles and body transforms.');
+console.log('PASS: 2.8 m blind zone, saved data consistency, curved mirror fields, independent monotonic fill/edge fades, independent toggles and body transforms.');

@@ -1,8 +1,8 @@
-import { CAR_CONFIG } from './config.js?v=19';
+import { CAR_CONFIG } from './config.js?v=20';
 
 // Confirmed parameters and modeling limits: design/driving-vision-data.json.
 export const VISION = Object.freeze({widthM:1.8, eyeLeftM:.35, eyeBehindFrontM:2.2,
-    frontBlindLengthM:2.2, mirrorForwardM:.45, mirrorLateralM:.9,
+    frontBlindLengthM:2.8, mirrorForwardM:.45, mirrorLateralM:.9,
     mirrorAngleDegrees:13, mirrorLengthM:25});
 
 export function getVisionGeometry() {

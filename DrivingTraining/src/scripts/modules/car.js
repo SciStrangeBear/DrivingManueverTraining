@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=19';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=19';
-import { LevelManager } from './level_manager.js?v=19';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=19';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=20';
+import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=20';
+import { LevelManager } from './level_manager.js?v=20';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=20';
 
 export const car = {
     x: window.innerWidth / 2,
@@ -13,6 +13,7 @@ export const car = {
     targetSteerAngle: 0,  // 目标转角
     speed: 0,
     idleEnabled: false,
+    idleDirection: 1, // D = 1, R = -1.
 
     // 轨迹显示状态
     showPrediction: true,   // 预期轨迹
@@ -38,8 +39,13 @@ export function setAutoCentering(enabled) {
 
 export function updateCar() {
     // 1. 动力 (应用线性加速曲线)
-    if (car.idleEnabled && !isKeyPressed('s')) {
-        const target = IDLE_SPEED_KMH / SPEED_TO_KMH_FACTOR;
+    const brakeTap = consumeKeyPress('b');
+    if (car.idleEnabled && (isKeyPressed('b') || brakeTap)) {
+        // Damped braking acts immediately, including a tap between simulation ticks.
+        // Clamp magnitude to zero so braking can never change the travel direction.
+        car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed)*.94-.004);
+    } else if (car.idleEnabled && !isKeyPressed('s')) {
+        const target = car.idleDirection * IDLE_SPEED_KMH / SPEED_TO_KMH_FACTOR;
         car.speed += Math.max(-CAR_CONFIG.accel, Math.min(CAR_CONFIG.accel, target-car.speed));
     } else {
         if (isKeyPressed('w')) {

@@ -1,11 +1,11 @@
-import { initEntry, isTrainingActive } from './modules/entry.js?v=19';
-import { createStepper } from './modules/clock.js?v=19';
-import { updateCar } from './modules/car.js?v=19';
-import { draw } from './modules/renderer.js?v=19';
-import { initInput } from './modules/input.js?v=19';
-import { initUI, updateUI } from './modules/ui.js?v=19';
-import { LevelManager } from './modules/level_manager.js?v=19';
-import { VictoryEffect } from './modules/VictoryEffect.js?v=19';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=20';
+import { createStepper } from './modules/clock.js?v=20';
+import { updateCar } from './modules/car.js?v=20';
+import { draw } from './modules/renderer.js?v=20';
+import { initInput } from './modules/input.js?v=20';
+import { initUI, updateUI } from './modules/ui.js?v=20';
+import { LevelManager } from './modules/level_manager.js?v=20';
+import { VictoryEffect } from './modules/VictoryEffect.js?v=20';
 
 const canvas = document.getElementById('simCanvas');
 if (!canvas) {

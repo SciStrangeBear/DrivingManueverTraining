@@ -26,3 +26,9 @@
 button.mode-badge{cursor:pointer;font-family:inherit}button.mode-badge::after{content:"⇄";margin-left:7px}button.mode-badge:hover{background:#efeee7}button.mode-badge:focus-visible{outline:2px solid #858c75;outline-offset:3px}
 
 @media(max-width:600px){.stage-top{left:12px;right:12px;display:flex;justify-content:flex-end}.trail-tools{flex-wrap:wrap;justify-content:flex-end;max-width:100%}.trail-tools .toggle-btn{padding:9px 8px;font-size:10px}}
+
+@media(pointer:coarse),(max-width:800px){.mobile-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(38px,.8fr) minmax(0,3fr)}.mobile-controls .control-group{min-width:0}.mobile-controls .control-group .control-btn{flex:1;min-width:0;width:0}.mobile-controls .center-btn{width:100%}}@media(max-width:350px){.mobile-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.mobile-controls .control-group:first-child{grid-column:span 2}.mobile-controls .control-group:last-child{grid-column:1/-1}}
+
+@media(max-width:600px){.trail-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.55fr) minmax(0,.55fr);width:100%}.trail-tools #toggleMirrorsBtn,.trail-tools #toggleFrontBlindBtn{grid-column:span 2}}
+
+@media(max-width:350px){.dashboard{flex-wrap:wrap;gap:12px;padding:14px 12px}.dashboard .speed-readout,.dashboard .steer-readout{min-width:0;flex:1 1 40%}.dashboard .steer-readout{padding-left:12px}.dashboard .keyboard-hint{display:none}.dashboard #resetBtn{margin-left:auto}.dashboard #coursesBtn{margin-left:0}.training-status{white-space:normal}}
