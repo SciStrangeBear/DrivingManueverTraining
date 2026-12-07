@@ -1,4 +1,4 @@
-const CACHE_NAME = 'driving-sim-v19-blind-zone';
+const CACHE_NAME = 'driving-sim-v19-favicon';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
@@ -19,6 +19,7 @@ const ASSETS_TO_CACHE = [
   './scripts/modules/clock.js?v=19',
   './scripts/modules/VictoryEffect.js?v=19',
   './assets/images/car.png',
+  './assets/icons/steering-wheel.svg?v=1',
   './manifest.json',
   './assets/icons/icon-192x192.png',
   './assets/icons/icon-512x512.png',
