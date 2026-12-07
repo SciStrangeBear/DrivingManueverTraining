@@ -14,13 +14,14 @@ export const Level5={
     stageIndex:0,
     stages:[
         {name:'倒车入库',start:{x:u(15),y:u(6.35),angle:0},bounds:{left:u(0),right:u(20),top:u(1),bottom:u(17)},detail:'库宽 2.3 m / 库长 5.2 m / 车道 6.7 m'},
-        {name:'侧方停车',start:{x:u(40),y:u(8),angle:Math.PI},bounds:{left:u(23),right:u(46),top:u(3),bottom:u(15)},detail:'车位 7.75 × 2.5 m / 车道 3.4 m'},
-        {name:'直角转弯',start:{x:u(4.8),y:u(23),angle:Math.PI/2},bounds:{left:u(1),right:u(23),top:u(20),bottom:u(38)},detail:'路宽 3.6 m / 路长 ≥ 6.8 m'},
+        {name:'侧方停车',start:{x:u(27),y:u(8),angle:0},bounds:{left:u(23),right:u(46),top:u(3),bottom:u(15)},detail:'车位 7.75 × 2.5 m / 车道 3.4 m'},
+        {name:'直角转弯',start:{x:u(4.8),y:u(35),angle:-Math.PI/2},bounds:{left:u(1),right:u(23),top:u(20),bottom:u(38)},detail:'路宽 3.6 m / 路长 ≥ 6.8 m'},
         {name:'曲线行驶',start:{x:u(30),y:u(37),angle:-Math.PI/2},bounds:{left:u(27),right:u(54),top:u(20),bottom:u(40)},detail:'外半径 7.5 m / 路宽 3.5 m'}
     ],
     get description(){return `阶段 ${this.stageIndex+1}/4：${this.stages[this.stageIndex].name}。${this.stages[this.stageIndex].detail}。仅完成当前项目即可通关，可使用下方“选择阶段”单独练习。`;},
     get start(){return this.stages[this.stageIndex].start;},
     get viewBounds(){return this.stages[this.stageIndex].bounds;},
+    get victoryHoldDuration(){return this.stageIndex===3?0:.8;},
     shortName:'科目二分项训练',category:'综合训练',
     selectStage(index){if(!Number.isInteger(index)||index<0||index>=this.stages.length)return false;this.stageIndex=index;return true;},
     dimensions:{carWidth:1.8,referenceCarLength:CAR_LENGTH,garageWidth:2.3,garageLength:CAR_LENGTH+.7,garageLane:6.7,controlDistance:6.7,sideWidth:2.5,sideLength:1.5*CAR_LENGTH+1,sideLane:3.4,cornerWidth:3.6,cornerLeg:13,curveOuterRadius:7.5,curveWidth:3.5},
@@ -38,8 +39,8 @@ export const Level5={
         // Side parking: 7.75 m bay, 2.5 m width, 3.4 m lane; approaches >=4.5 / 1 m.
         line(25,6.3,44,6.3);line(25,9.7,29,9.7);line(36.75,9.7,44,9.7);
         line(29,9.7,29,12.2);line(29,12.2,36.75,12.2);line(36.75,12.2,36.75,9.7);
-        // Right-angle turn, open entry at y=22 and open exit at x=20.
-        line(3,22,3,35);line(3,35,20,35);line(6.6,22,6.6,31.4);line(6.6,31.4,20,31.4);
+        // Enter from below, head upward, then turn right toward the exit.
+        line(3,36,3,23);line(3,23,20,23);line(6.6,36,6.6,26.6);line(6.6,26.6,20,26.6);
         // Two tangent 135 degree arcs; outer radius 7.5, inner radius 4.0 m.
         let x=30,y=34,heading=-Math.PI/2;
         const radius=7.5-3.5/2;
@@ -59,7 +60,7 @@ export const Level5={
         line(x-1.75,y,x-1.75,21.5);line(x+1.75,y,x+1.75,21.5);
         line(28.25,34,28.25,39);line(31.75,34,31.75,39);
         this.lines=[this.lines.slice(0,6),this.lines.slice(6,12),this.lines.slice(12,16),this.lines.slice(16)][this.stageIndex];
-        this.gates=[[4.8,24],[4.8,31],[17.5,33.2],...this.curve.filter((_,i)=>i%15===0).map(p=>[p.x,p.y])];
+        this.gates=[[4.8,34],[4.8,27],[17.5,24.8],...this.curve.filter((_,i)=>i%15===0).map(p=>[p.x,p.y])];
         if(this.stageIndex===3)this.gates=this.gates.slice(3);
     },
     checkVictoryCondition(){
@@ -70,13 +71,13 @@ export const Level5={
         }
         const finished=this.checkpoint>=(this.stageIndex===2?3:this.gates.length);
         if(!finished)return false;
-        if(this.stageIndex===2)return inside(box(14.5,31.4,5.5,3.6)) && Math.abs(car.speed)<.1;
-        return inside(this.finish) && Math.abs(car.speed)<.1;
+        if(this.stageIndex===2)return inside(box(14.5,23,5.5,3.6)) && Math.abs(car.speed)<.1;
+        return inside(this.finish);
     },
     draw(ctx){
         ctx.save();ctx.fillStyle='#e0e0e0';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
         const fill=(z,color)=>{ctx.fillStyle=color;ctx.fillRect(z.x,z.y,z.width,z.height);};
-        const zones=[this.garage,this.side,box(14.5,31.4,5.5,3.6),this.finish];
+        const zones=[this.garage,this.side,box(14.5,23,5.5,3.6),this.finish];
         fill(zones[this.stageIndex],'#d6e6cb');
         ctx.lineWidth=u(.1);
         for(const line of this.lines){ctx.strokeStyle=line.isColliding?line.color:'#b5a15f';ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.x2,line.y2);ctx.stroke();}

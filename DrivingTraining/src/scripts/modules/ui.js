@@ -60,6 +60,7 @@ export function initUI() {
     byId('stageSelectBtn').addEventListener('click',()=>{resetInput();byId('stage-dialog').showModal();});
     byId('closeStageBtn').addEventListener('click',()=>byId('stage-dialog').close());
     byId('stage-dialog').addEventListener('close',()=>{resetInput();byId('stageSelectBtn').focus();});
+    byId('toggleIdleBtn').addEventListener('click',()=>{car.idleEnabled=!car.idleEnabled;byId('toggleIdleBtn').blur();});
     for(const [id,property] of [['togglePredictionBtn','showPrediction'],['toggleTrailsBtn','showTrails']]) {
         pressed(byId(id),car[property]);
         byId(id).addEventListener('click',()=>{car[property]=!car[property];pressed(byId(id),car[property]);byId(id).blur();});
@@ -94,6 +95,7 @@ export function updateUI(alpha = 1) {
     byId('steering-wheel').style.transform = `rotate(${wheelDegrees}deg)`;
     byId('wheel-degrees').textContent = `${Math.abs(wheelDegrees)<0.5 ? 0 : Math.round(wheelDegrees)}°`;
     const speed=Math.abs(car.speed)*SPEED_TO_KMH_FACTOR;
+    pressed(byId('toggleIdleBtn'),car.idleEnabled);
     byId('speed').textContent=speed.toFixed(1);
     byId('angle').textContent=(car.steerAngle*180/Math.PI).toFixed(1);
     byId('steer-icon').textContent=Math.abs(car.steerAngle)<0.01?'↟':car.steerAngle<0?'↶':'↷';

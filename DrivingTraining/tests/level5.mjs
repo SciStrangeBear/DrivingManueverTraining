@@ -3,6 +3,7 @@ globalThis.window={innerWidth:1200,innerHeight:800};
 globalThis.document={getElementById:()=>null,querySelectorAll:()=>[]};
 globalThis.cancelAnimationFrame=()=>{};
 const {car}=await import('../src/scripts/modules/car.js');
+const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js');
 const {getCarBounds,lineHitsBody}=await import('../src/scripts/modules/geometry.js');
 const {LevelManager}=await import('../src/scripts/modules/level_manager.js');
 const {Level5:level,MAP_SCALE:s}=await import('../src/scripts/modules/levels/level5.js');
@@ -22,7 +23,7 @@ for(let index=0;index<4;index++) {
  const span=level.viewBounds.right-level.viewBounds.left;
  assert.ok(span<1300,'Each stage uses a close individual view, not the entire field');
  assert.equal(level.checkVictoryCondition(),false,'No instant completion');
- const zone=index===0?level.garage:index===1?level.side:index===2?{x:14.5*s,y:31.4*s,width:5.5*s,height:3.6*s}:level.finish;
+ const zone=index===0?level.garage:index===1?level.side:index===2?{x:14.5*s,y:23*s,width:5.5*s,height:3.6*s}:level.finish;
  const vertical=index===0||index===3;
  const park=()=>Object.assign(car,{x:zone.x+(vertical?zone.width/2:.5*s),y:zone.y+(vertical?zone.height-.5*s:zone.height/2),angle:vertical?-Math.PI/2:0,speed:0});
  if(index>=2){
@@ -30,6 +31,12 @@ for(let index=0;index<4;index++) {
   for(const [x,y] of level.gates.slice(0,index===2?3:undefined)){Object.assign(car,{x:x*s,y:y*s});level.checkVictoryCondition();}
  }
  park();assert.equal(level.checkVictoryCondition(),true,`Only stage ${index+1} objective required`);
+ if(index===1){assert.equal(level.start.angle,0);assert.ok(level.start.x<level.side.x);assert.ok(level.side.y>level.start.y,'Bay is on driver right');}
+ if(index>=2)assert.equal(level.start.angle,-Math.PI/2,'Enter upward from below');
+ if(index===3){car.speed=10/SPEED_TO_KMH_FACTOR;assert.equal(LevelManager.update(1/60),true,'Moving car completes immediately without a parking hold');}
+ else assert.equal(LevelManager.update(1/60),false,'Parking stages still require a hold');
+ if(index===3)assert.equal(LevelManager.completed,true);
+ LevelManager.completed=false;LevelManager.parkedTime=0;
  let wins=0;for(let tick=0;tick<120;tick++)if(LevelManager.update(1/60))wins++;
  assert.equal(wins,1,'Independent stage victory');
  LevelManager.loadLevel(4);assert.equal(level.stageIndex,index,'Retry keeps selected stage');assert.equal(level.checkpoint,0);assert.equal(LevelManager.completed,false);

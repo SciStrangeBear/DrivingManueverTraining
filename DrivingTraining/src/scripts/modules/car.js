@@ -77,6 +77,7 @@ export const car = {
     steeringReturn: null,
     targetSteerAngle: 0,  // 目标转角
     speed: 0,
+    idleEnabled: false,
 
     // 轨迹显示状态
     showTrails: false,      // 历史轨迹
@@ -113,13 +114,18 @@ export function setAutoCentering(enabled) {
 
 export function updateCar() {
     // 1. 动力 (应用线性加速曲线)
-    if (isKeyPressed('w')) {
-        car.speed += CAR_CONFIG.accel * getKeyFactor('w');
+    if (car.idleEnabled && !isKeyPressed('s')) {
+        const target = 10 / SPEED_TO_KMH_FACTOR;
+        car.speed += Math.max(-CAR_CONFIG.accel, Math.min(CAR_CONFIG.accel, target-car.speed));
+    } else {
+        if (isKeyPressed('w')) {
+            car.speed += CAR_CONFIG.accel * getKeyFactor('w');
+        }
+        if (isKeyPressed('s')) {
+            car.speed -= CAR_CONFIG.accel * getKeyFactor('s');
+        }
+        car.speed *= CAR_CONFIG.friction;
     }
-    if (isKeyPressed('s')) {
-        car.speed -= CAR_CONFIG.accel * getKeyFactor('s');
-    }
-    car.speed *= CAR_CONFIG.friction;
 
     // 应用最大速度限制 (Clamping)
     if (Math.abs(car.speed) > CAR_CONFIG.maxSpeed) {

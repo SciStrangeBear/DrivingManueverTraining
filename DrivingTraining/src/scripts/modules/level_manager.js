@@ -15,9 +15,11 @@ export const LevelManager = {
 
     update: function(dt) {
         if (this.completed || !this.currentLevel) return false;
-        this.parkedTime = this.currentLevel.checkVictoryCondition() ? this.parkedTime + dt : 0;
-        if (this.parkedTime + 1e-9 < 0.8) return false;
+        const reached = this.currentLevel.checkVictoryCondition();
+        this.parkedTime = reached ? this.parkedTime + dt : 0;
+        if (!reached || this.parkedTime + 1e-9 < (this.currentLevel.victoryHoldDuration ?? 0.8)) return false;
         this.completed = true;
+        car.idleEnabled = false;
         return true;
     },
 
@@ -48,6 +50,7 @@ export const LevelManager = {
             car.y = this.currentLevel.start.y;
             car.angle = this.currentLevel.start.angle;
             car.speed = 0;
+            car.idleEnabled = false;
             car.steerAngle = 0;
             car.previousSteerAngle = 0;
             car.steeringReturn = null;
