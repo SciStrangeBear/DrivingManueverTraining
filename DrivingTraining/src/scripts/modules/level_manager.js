@@ -1,11 +1,11 @@
-import { resetInput } from './input.js?v=17';
-import { VictoryEffect } from './VictoryEffect.js?v=17';
-import { car } from './car.js?v=17';
-import { Level1 } from './levels/level1.js?v=17';
-import { Level2 } from './levels/level2.js?v=17';
-import { Level3 } from './levels/level3.js?v=17';
-import { Level4 } from './levels/level4.js?v=17';
-import { Level5 } from './levels/level5.js?v=17';
+import { resetInput } from './input.js?v=18';
+import { VictoryEffect } from './VictoryEffect.js?v=18';
+import { car } from './car.js?v=18';
+import { Level1 } from './levels/level1.js?v=18';
+import { Level2 } from './levels/level2.js?v=18';
+import { Level3 } from './levels/level3.js?v=18';
+import { Level4 } from './levels/level4.js?v=18';
+import { Level5 } from './levels/level5.js?v=18';
 
 export const LevelManager = {
     currentLevel: null,
@@ -46,7 +46,6 @@ export const LevelManager = {
             VictoryEffect.cleanup();
             this.currentLevel.initLines();
             this.currentLevel.reset?.();
-            car.lastRecordState = {x:-Infinity,y:-Infinity,angle:0};
             car.lastPredictTime = -Infinity;
 
             // 重置车辆状态
@@ -59,17 +58,6 @@ export const LevelManager = {
             car.previousSteerAngle = 0;
             car.steeringReturn = null;
             car.targetSteerAngle = 0;
-
-            // 清空轨迹
-            if (car.trails && car.trails.fl && typeof car.trails.fl.clear === 'function') {
-                car.trails.fl.clear();
-                car.trails.fr.clear();
-                car.trails.rl.clear();
-                car.trails.rr.clear();
-            } else {
-                 // Fallback if not initialized with Queue yet (should not happen if car.js is loaded)
-                 car.trails = { fl: [], fr: [], rl: [], rr: [] };
-            }
 
             car.predictedTrails = { fl: [], fr: [], rl: [], rr: [] };
 

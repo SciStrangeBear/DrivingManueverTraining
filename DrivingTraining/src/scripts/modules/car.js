@@ -1,72 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=17';
-import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=17';
-import { LevelManager } from './level_manager.js?v=17';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=17';
-
-// --- 轨迹队列类 (基于 TypedArray 的环形缓冲区) ---
-class TrajectoryQueue {
-    constructor(capacity) {
-        this.capacity = capacity;
-        this.xs = new Float32Array(capacity);
-        this.ys = new Float32Array(capacity);
-        this.times = new Float64Array(capacity);
-        this.head = 0; // 写入位置指针
-        this.tail = 0; // 读取位置指针
-        this.count = 0; // 当前元素数量
-    }
-
-    // 添加新点 O(1)
-    push(x, y, time) {
-        this.xs[this.head] = x;
-        this.ys[this.head] = y;
-        this.times[this.head] = time;
-
-        this.head = (this.head + 1) % this.capacity;
-
-        if (this.count < this.capacity) {
-            this.count++;
-        } else {
-            // 覆盖了最旧的数据，tail 指针前移
-            this.tail = (this.tail + 1) % this.capacity;
-        }
-    }
-
-    // 移除最旧的点 O(1)
-    shift() {
-        if (this.count === 0) return null;
-
-        // 实际上不需要创建对象返回，除非需要
-        // 这里为了兼容性逻辑，仅移动指针
-        this.tail = (this.tail + 1) % this.capacity;
-        this.count--;
-    }
-
-    // 获取最旧点的引用 (用于检查时间) O(1)
-    peekOldest() {
-        if (this.count === 0) return null;
-        return {
-            time: this.times[this.tail]
-        };
-    }
-
-    // 清空队列
-    clear() {
-        this.head = 0;
-        this.tail = 0;
-        this.count = 0;
-    }
-
-    // 获取用于渲染的访问器
-    // index: 0 是最旧的, count-1 是最新的
-    getPoint(index, outObj = {}) {
-        if (index < 0 || index >= this.count) return null;
-        const ptr = (this.tail + index) % this.capacity;
-        outObj.x = this.xs[ptr];
-        outObj.y = this.ys[ptr];
-        outObj.time = this.times[ptr];
-        return outObj;
-    }
-}
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=18';
+import { getKeyFactor, isKeyPressed, consumeKeyPress } from './input.js?v=18';
+import { LevelManager } from './level_manager.js?v=18';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=18';
 
 export const car = {
     x: window.innerWidth / 2,
@@ -80,27 +15,16 @@ export const car = {
     idleEnabled: false,
 
     // 轨迹显示状态
-    showTrails: false,      // 历史轨迹
     showPrediction: true,   // 预期轨迹
 
     // 轨迹显示动画 alpha 值 (0.0 - 1.0)
-    historyAlpha: 0.0,
     predictionAlpha: 1.0, // 默认开启
-
-    // 轨迹数组：使用高性能队列
-    trails: {
-        fl: new TrajectoryQueue(CAR_CONFIG.trailCapacity),
-        fr: new TrajectoryQueue(CAR_CONFIG.trailCapacity),
-        rl: new TrajectoryQueue(CAR_CONFIG.trailCapacity),
-        rr: new TrajectoryQueue(CAR_CONFIG.trailCapacity)
-    },
 
     // --- 预测轨迹相关 ---
     predictedTrails: { fl: [], fr: [], rl: [], rr: [] },
     lastPredictTime: 0,
-
-    // 记录上一帧的位置，用于距离阈值判断
-    lastRecordState: { x: 0, y: 0, angle: 0 }
+    showMirrors: false,
+    showReference: false
 };
 
 // Make car globally available for debug and level manager if needed (though we should avoid global state if possible, LevelManager currently relies on window.car)
@@ -172,23 +96,6 @@ export function updateCar() {
     // 5. 碰撞检测与物理反馈 (普通模式)
     checkCollision();
 
-    // 6. 记录轨迹坐标
-    // 修正：只有当车辆发生明显位移或旋转时才记录轨迹点，防止静止时重复点填满队列
-    const distSq = Math.pow(car.x - car.lastRecordState.x, 2) + Math.pow(car.y - car.lastRecordState.y, 2);
-    const angleDiff = Math.abs(car.angle - car.lastRecordState.angle);
-
-    // 阈值：位移 > 2px 或 旋转 > 1度 (0.017 rad)
-    // 使用平方距离避免开方，2^2 = 4
-    if (distSq > 4 || angleDiff > 0.017) {
-        recordTrails();
-        // 更新记录状态
-        car.lastRecordState.x = car.x;
-        car.lastRecordState.y = car.y;
-        car.lastRecordState.angle = car.angle;
-    }
-
-    // 6. 轨迹淡入淡出动画更新
-    // 只有在开启轨迹显示时才更新alpha，避免影响长度模式下的渲染
     updateTrailAnimations();
 
     // 7. 碰撞检测 (已整合到上方步骤)
@@ -211,41 +118,7 @@ function checkCollision() {
     }
 }
 
-function recordTrails() {
-    const cosA = Math.cos(car.angle);
-    const sinA = Math.sin(car.angle);
-    const now = Date.now();
-
-    const recordPoint = (relX, relY, queue) => {
-        // 将局部坐标转换为全局坐标
-        const worldX = car.x + relX * cosA - relY * sinA;
-        const worldY = car.y + relX * sinA + relY * cosA;
-
-        queue.push(worldX, worldY, now);
-
-        // 根据模式执行不同的清理策略
-        // 强制使用长度限制模式
-        const limit = CAR_CONFIG.maxTrailPoints || 1000;
-        while (queue.count > limit) {
-            queue.shift();
-        }
-    };
-
-    recordPoint(CAR_CONFIG.L, -CAR_CONFIG.W/2, car.trails.fl); // 左前
-    recordPoint(CAR_CONFIG.L, CAR_CONFIG.W/2, car.trails.fr);  // 右前
-    recordPoint(0, -CAR_CONFIG.W/2, car.trails.rl);     // 左后
-    recordPoint(0, CAR_CONFIG.W/2, car.trails.rr);      // 右后
-}
-
 function updateTrailAnimations() {
-    // 历史轨迹动画
-    const targetHistoryAlpha = car.showTrails ? 1.0 : 0.0;
-    if (Math.abs(car.historyAlpha - targetHistoryAlpha) > 0.001) {
-        car.historyAlpha += (targetHistoryAlpha - car.historyAlpha) * 0.1;
-    } else {
-        car.historyAlpha = targetHistoryAlpha;
-    }
-
     // 预期轨迹动画
     const targetPredictionAlpha = car.showPrediction ? 1.0 : 0.0;
     if (Math.abs(car.predictionAlpha - targetPredictionAlpha) > 0.001) {

@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {VISION,getVisionGeometry,drawVisionAids} from '../src/scripts/modules/vision.js?v=18';
+import {CAR_CONFIG} from '../src/scripts/modules/config.js?v=18';
+const data=JSON.parse(readFileSync(new URL('../design/driving-vision-data.json',import.meta.url)));
+const {eye,hood,ground,mirrors,scale}=getVisionGeometry();
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+close(VISION.eyeHeightM,data.driver.eyeHeightM);close(VISION.eyeLeftM,data.driver.eyeLeftM);
+close(VISION.eyeBehindFrontM,data.driver.eyeBehindFrontM);close(VISION.hoodForwardM,data.hood.forwardOfEyeM);
+close(VISION.hoodHeightM,data.hood.heightM);close(VISION.mirrorAngleDegrees,data.mirrors.halfAngleDegrees);
+close(VISION.mirrorLengthM,data.mirrors.rearwardDisplayM);
+close(VISION.mirrorForwardM,data.mirrors.forwardOfEyeM);close(VISION.mirrorLateralM,data.mirrors.lateralM);
+close((ground.x-eye.x)/scale,data.groundIntersection.forwardOfEyeM);
+close(ground.y/scale,data.groundIntersection.rightOfCenterM);
+close((ground.x-(CAR_CONFIG.L+10))/scale,data.groundIntersection.aheadOfFrontM);
+close((hood.x-eye.x)*(ground.y-eye.y)-(hood.y-eye.y)*(ground.x-eye.x),0);
+for(const [origin,parallel,outer] of mirrors) {
+ close(origin.y,parallel.y);close((origin.x-parallel.x)/scale,25);
+ close(Math.atan(Math.abs(outer.y-origin.y)/(origin.x-outer.x))*180/Math.PI,13);
+}
+close(mirrors[0][0].x,mirrors[1][0].x);close(mirrors[0][2].y,-mirrors[1][2].y);
+const calls=[];
+const ctx=new Proxy({}, {get:(_,name)=>(...args)=>calls.push([name,...args]),set:()=>true});
+const state={x:100,y:200,angle:.75,showMirrors:false,showReference:false};
+drawVisionAids(ctx,state,.5,'mirrors');drawVisionAids(ctx,state,.5,'reference');assert.equal(calls.length,0);
+state.showMirrors=true;state.showReference=true;const before=JSON.stringify(state);
+drawVisionAids(ctx,state,.5,'mirrors');drawVisionAids(ctx,state,.5,'reference');
+assert.equal(JSON.stringify(state),before,'Aids cannot change the vehicle pose or controls');
+assert.equal(calls.filter(c=>c[0]==='arc').length,3,'Three reference points');
+assert.ok(calls.some(c=>c[0]==='rotate'&&c[1]===state.angle),'Aids rotate with body');
+assert.ok(calls.some(c=>c[0]==='setLineDash'&&c[1][0]===12),'Dash lengths compensate for zoom');
+assert.equal(calls.filter(c=>c[0]==='save').length,calls.filter(c=>c[0]==='restore').length);
+console.log('PASS: saved parameter consistency, 13 degree mirrors, computed ground intersection, independent toggles, body rotation and immutable vehicle state.');

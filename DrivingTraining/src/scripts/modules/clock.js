@@ -1,4 +1,4 @@
-import { SIMULATION_HZ } from './config.js?v=17';
+import { SIMULATION_HZ } from './config.js?v=18';
 export function createStepper(update) {
     const step = 1 / SIMULATION_HZ;
     let previous = null, accumulator = 0;

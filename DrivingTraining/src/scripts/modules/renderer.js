@@ -1,6 +1,7 @@
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=17';
-import { car } from './car.js?v=17';
-import { LevelManager } from './level_manager.js?v=17';
+import { drawVisionAids } from './vision.js?v=18';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=18';
+import { car } from './car.js?v=18';
+import { LevelManager } from './level_manager.js?v=18';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;
@@ -45,10 +46,7 @@ export function draw(ctx, carImg) {
         ctx.fillText("No Level Loaded!", 50, 50);
     }
 
-    // 绘制历史轨迹
-    if (car.historyAlpha > 0.01) {
-        drawAllTrails(ctx);
-    }
+    drawVisionAids(ctx,car,zoom,'mirrors');
     // 绘制预测轨迹
     if (car.predictionAlpha > 0.01) {
         drawPredictedTrails(ctx);
@@ -78,6 +76,7 @@ export function draw(ctx, carImg) {
     ctx.restore();
 
     ctx.restore();
+    drawVisionAids(ctx,car,zoom,'reference');
     ctx.restore();
 }
 
@@ -87,49 +86,6 @@ function drawWheel(ctx, x, y, angle) {
     ctx.rotate(angle);
     ctx.fillStyle = '#333';
     ctx.fillRect(-12, -4, 24, 8);
-    ctx.restore();
-}
-
-function drawAllTrails(ctx) {
-    drawHistoryLine(ctx, car.trails.fl, '0, 123, 255');
-    drawHistoryLine(ctx, car.trails.fr, '0, 123, 255');
-    drawHistoryLine(ctx, car.trails.rl, '255, 0, 0');
-    drawHistoryLine(ctx, car.trails.rr, '255, 0, 0');
-}
-
-function drawHistoryLine(ctx, queue, colorRgb) {
-    if (queue.count < 2) return;
-
-    ctx.save();
-    ctx.lineCap = 'butt';
-
-    const now = Date.now();
-    const width = 2;
-
-    // 复用对象以避免GC压力
-    const p1 = {};
-    const p2 = {};
-
-    for (let i = 0; i < queue.count - 1; i++) {
-        queue.getPoint(i, p1);
-        queue.getPoint(i+1, p2);
-
-        let alpha = 0;
-
-        // 强制使用长度模式：基于索引的渐变 (旧->新 : 透明->实色)
-        const ratio = i / (queue.count - 1);
-
-        // 使用线性渐变，避免尾部过早消失
-        // 如果想让尾部更明显，可以使用 Math.pow(ratio, 0.5)
-        alpha = ratio * car.historyAlpha * CAR_CONFIG.trailAlphaMax;
-
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(${colorRgb}, ${alpha})`;
-        ctx.lineWidth = width;
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-    }
     ctx.restore();
 }
 

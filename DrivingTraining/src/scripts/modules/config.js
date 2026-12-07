@@ -9,13 +9,6 @@ export const CAR_CONFIG = {
     friction: 0.96,        // 摩擦力
     maxSpeed: 0,           // 最大速度限制 (将在下方计算)
 
-    // 轨迹系统配置
-    trailMode: 'LENGTH',   // 'TIME' (基于时间) | 'LENGTH' (基于长度)
-    maxTrailPoints: 1000,  // 最大轨迹点数量限制 (基于长度模式)
-    trailDuration: 21000,  // 轨迹保留时长 (基于时间模式)
-    trailCapacity: 1000, // 轨迹底层存储容量 (支持的最大点数)
-
-    trailAlphaMax: 0.5,    // 历史轨迹最大透明度
     steerSpeed: 0.027,     // 转向速度：原0.018 * 1.5 = 0.027 (+50%)
     collisionThreshold: 0.1, // 碰撞检测阈值 (米)
 
