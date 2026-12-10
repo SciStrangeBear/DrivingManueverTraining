@@ -1,11 +1,12 @@
-import { resetInput } from './input.js?v=22';
-import { VictoryEffect } from './VictoryEffect.js?v=22';
-import { car } from './car.js?v=22';
-import { Level1 } from './levels/level1.js?v=22';
-import { Level2 } from './levels/level2.js?v=22';
-import { Level3 } from './levels/level3.js?v=22';
-import { Level4 } from './levels/level4.js?v=22';
-import { Level5 } from './levels/level5.js?v=22';
+import {CustomLevel} from './levels/custom.js?v=23';
+import { resetInput } from './input.js?v=23';
+import { VictoryEffect } from './VictoryEffect.js?v=23';
+import { car } from './car.js?v=23';
+import { Level1 } from './levels/level1.js?v=23';
+import { Level2 } from './levels/level2.js?v=23';
+import { Level3 } from './levels/level3.js?v=23';
+import { Level4 } from './levels/level4.js?v=23';
+import { Level5 } from './levels/level5.js?v=23';
 
 export const LevelManager = {
     currentLevel: null,
@@ -21,6 +22,7 @@ export const LevelManager = {
         if (!reached || this.parkedTime + 1e-9 < (this.currentLevel.victoryHoldDuration ?? 0.8)) return false;
         this.completed = true;
         car.idleEnabled = false;
+        if(this.currentLevel.custom)car.speed=0;
         return true;
     },
 
@@ -28,7 +30,7 @@ export const LevelManager = {
         // Expose to window for collision detection in car.js
         window.LevelManager = this;
 
-        this.levels = [Level1, Level2, Level3, Level4, Level5];
+        this.levels = [Level1, Level2, Level3, Level4, Level5, CustomLevel];
 
         this.loadLevel(0);
         console.log("LevelManager initialized with " + this.levels.length + " levels.");
@@ -39,7 +41,7 @@ export const LevelManager = {
             this.currentLevel = this.levels[index];
             // Fixed world coordinates: leave a 240 px buffer beyond the training frame.
             const view=this.currentLevel.viewBounds || (index===2 ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620});
-            this.activityBounds={left:view.left-240,right:view.right+240,top:view.top-240,bottom:view.bottom+240};
+            this.activityBounds=this.currentLevel.activityBounds || {left:view.left-240,right:view.right+240,top:view.top-240,bottom:view.bottom+240};
             this.completed = false;
             this.parkedTime = 0;
             resetInput();

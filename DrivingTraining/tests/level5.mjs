@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 globalThis.window={innerWidth:1200,innerHeight:800};
 globalThis.document={getElementById:()=>null,querySelectorAll:()=>[]};
 globalThis.cancelAnimationFrame=()=>{};
-const {car}=await import('../src/scripts/modules/car.js?v=22');
-const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=22');
-const {getCarBounds,lineHitsBody}=await import('../src/scripts/modules/geometry.js?v=22');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=22');
-const {Level5:level,MAP_SCALE:s}=await import('../src/scripts/modules/levels/level5.js?v=22');
+const {car}=await import('../src/scripts/modules/car.js?v=23');
+const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=23');
+const {getCarBounds,lineHitsBody}=await import('../src/scripts/modules/geometry.js?v=23');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=23');
+const {Level5:level,MAP_SCALE:s}=await import('../src/scripts/modules/levels/level5.js?v=23');
 LevelManager.init();LevelManager.loadLevel(4);
-assert.equal(LevelManager.levels.length,5);assert.equal(LevelManager.currentLevel,level);
+assert.equal(LevelManager.levels.length,6);assert.equal(LevelManager.currentLevel,level);
 const bounds=getCarBounds({x:0,y:0,angle:0});assert.ok(Math.abs((bounds[1].y-bounds[0].y)/s-1.8)<1e-12);
 assert.ok(Math.abs(level.garage.width/s-2.3)<1e-12);assert.ok(Math.abs(level.garage.height/s-5.2)<1e-12);
 assert.ok(Math.abs(level.side.width/s-7.75)<1e-12);assert.ok(Math.abs(level.side.height/s-2.5)<1e-12);
@@ -54,5 +54,5 @@ for(let index=0;index<4;index++) {
  LevelManager.loadLevel(4);assert.equal(level.stageIndex,index,'Retry keeps selected stage');assert.equal(level.checkpoint,0);assert.equal(LevelManager.completed,false);
 }
 assert.equal(level.selectStage(4),false);assert.equal(level.selectStage(-1),false);
-level.selectStage(0);LevelManager.loadLevel(0);assert.equal(LevelManager.levels.length,5);
+level.selectStage(0);LevelManager.loadLevel(0);assert.equal(LevelManager.levels.length,6);
 console.log('PASS: four independent stages, local view bounds, per-stage spawns, ordered gates, independent victory, retry and invalid-stage protection.');

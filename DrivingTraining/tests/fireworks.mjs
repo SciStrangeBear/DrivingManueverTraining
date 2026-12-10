@@ -8,7 +8,7 @@ globalThis.document={hidden:false,getElementById:id=>id==='stage'?stage:null,add
 globalThis.performance={now:()=>now};
 globalThis.requestAnimationFrame=()=>++raf;
 globalThis.cancelAnimationFrame=id=>canceled.push(id);
-const {VictoryEffect:effect}=await import('../src/scripts/modules/VictoryEffect.js?v=22');
+const {VictoryEffect:effect}=await import('../src/scripts/modules/VictoryEffect.js?v=23');
 effect.init();effect.init();assert.equal(mounts,1);assert.equal(effect.canvas.parentElement,stage);assert.equal(effect.canvas.style.pointerEvents,'none');assert.equal(effect.canvas.width,1800);
 effect.play();const firstFrame=effect.frameId;effect.play();assert.equal(effect.frameId,firstFrame,'No duplicate animation loops');
 const snapshots=[];

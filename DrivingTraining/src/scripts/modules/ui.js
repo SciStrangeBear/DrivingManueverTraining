@@ -1,11 +1,12 @@
-import { car, toggleIdleGear } from './car.js?v=22';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=22';
-import { LevelManager } from './level_manager.js?v=22';
-import { resetInput, isKeyPressed } from './input.js?v=22';
+import {initCustomEditor,updateCustomEditor} from './custom-editor.js?v=23';
+import { car, toggleIdleGear } from './car.js?v=23';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=23';
+import { LevelManager } from './level_manager.js?v=23';
+import { resetInput, isKeyPressed } from './input.js?v=23';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
-const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
-const categories=['基础训练','进阶训练','专项训练','综合训练','考试场地'];
+const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练','自定义模式'];
+const categories=['基础训练','进阶训练','专项训练','综合训练','考试场地','自由编辑'];
 function selectLevel(index) {
     LevelManager.loadLevel(index);
     setCourseDrawer(false);
@@ -42,6 +43,7 @@ function setMode(mode) {
     updateMode();
 }
 export function initUI() {
+    initCustomEditor();
     const select=byId('level-select'), cards=byId('level-cards');
     LevelManager.levels.forEach((level,index)=>{
         const option=document.createElement('option'); option.value=index;option.textContent=level.name;select.appendChild(option);
@@ -102,6 +104,7 @@ export function initUI() {
     byId('help-dialog').addEventListener('close',()=>byId('helpBtn').blur());
 }
 export function updateUI(alpha = 1) {
+    updateCustomEditor();
     const steer = car.previousSteerAngle + (car.steerAngle - car.previousSteerAngle) * alpha;
     const wheelDegrees = steer / CAR_CONFIG.maxSteer * STEERING_CONFIG.wheelLockDegrees;
     byId('steering-wheel').style.transform = `rotate(${wheelDegrees}deg)`;
@@ -119,6 +122,7 @@ export function updateUI(alpha = 1) {
         byId('level-select').value=String(index);
         [...byId('level-cards').children].forEach((card,i)=>{card.classList.toggle('active',i===index);card.setAttribute('aria-current',i===index?'step':'false');});
     }
+    byId('goal-rule').textContent=activeLevel?.custom?'碰到旗杆底部即可通关，无需停稳。':activeLevel?.victoryHoldDuration===0?'整车通过绿色区域即可通关。':'完整入位，停稳 0.8 秒。';
     const completed=LevelManager.completed;
     byId('completion').hidden=!completed;
     const staged=Boolean(activeLevel?.stages);

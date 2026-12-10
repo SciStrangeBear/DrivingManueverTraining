@@ -1,7 +1,7 @@
-import { drawVisionAids } from './vision.js?v=22';
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=22';
-import { car } from './car.js?v=22';
-import { LevelManager } from './level_manager.js?v=22';
+import { drawVisionAids } from './vision.js?v=23';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=23';
+import { car } from './car.js?v=23';
+import { LevelManager } from './level_manager.js?v=23';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;
@@ -29,6 +29,8 @@ export function draw(ctx, carImg) {
     ctx.translate((w-(bounds.right-bounds.left)*zoom)/2-bounds.left*zoom,
         58+(usableHeight-(bounds.bottom-bounds.top)*zoom)/2-bounds.top*zoom);
     ctx.scale(zoom,zoom);
+    const transform=ctx.getTransform();
+    ctx.canvas.worldTransform={zoom:transform.a/dpr,x:transform.e/dpr,y:transform.f/dpr};
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -46,6 +48,7 @@ export function draw(ctx, carImg) {
         ctx.fillText("No Level Loaded!", 50, 50);
     }
 
+    if(LevelManager.currentLevel?.custom&&!LevelManager.currentLevel.startPlaced){ctx.restore();return;}
     drawVisionAids(ctx,car,zoom,'mirrors');
     // 绘制预测轨迹
     if (car.predictionAlpha > 0.01) {

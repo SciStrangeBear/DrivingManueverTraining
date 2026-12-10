@@ -1,17 +1,17 @@
-import { LevelManager } from './level_manager.js?v=22';
-import { resetInput } from './input.js?v=22';
-import { VictoryEffect } from './VictoryEffect.js?v=22';
+import { LevelManager } from './level_manager.js?v=23';
+import { resetInput } from './input.js?v=23';
+import { VictoryEffect } from './VictoryEffect.js?v=23';
 
 let entered = false;
 let transitioning = false;
 let pendingCourse = 0;
 let hasEntered = false;
 const byId = id => document.getElementById(id);
-const titles = ['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练'];
-const descriptions = ['宽阔场地，熟悉转向与倒车','缩小空间，练习精准调整','沿路停车，掌握后轮走向','狭窄通道，组合运用驾驶技巧','四个独立阶段：倒库、侧方、直角与 S 弯'];
+const titles = ['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练','自定义模式'];
+const descriptions = ['宽阔场地，熟悉转向与倒车','缩小空间，练习精准调整','沿路停车，掌握后轮走向','狭窄通道，组合运用驾驶技巧','四个独立阶段：倒库、侧方、直角与 S 弯','绘制障碍物，设置起点与目标旗帜'];
 
 export function isTrainingActive() {
-    return entered && !byId('stage-dialog').open && !byId('help-dialog').open && !byId('level-panel').classList.contains('open');
+    return entered && (!LevelManager.currentLevel?.custom || (LevelManager.currentLevel.running && !LevelManager.completed)) && !byId('stage-dialog').open && !byId('help-dialog').open && !byId('level-panel').classList.contains('open');
 }
 function updateSelection() {
     byId('entry-selection').textContent = `已选择：${titles[pendingCourse]}`;
