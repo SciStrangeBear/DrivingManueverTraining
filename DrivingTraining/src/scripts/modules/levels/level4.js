@@ -1,6 +1,6 @@
-import { getCarBounds } from '../geometry.js?v=24';
-import { car } from '../car.js?v=24';
-import { CAR_CONFIG } from '../config.js?v=24';
+import { getCarBounds } from '../geometry.js?v=25';
+import { car } from '../car.js?v=25';
+import { CAR_CONFIG } from '../config.js?v=25';
 
 export const Level4 = {
     name: "关卡 4: 狭窄路段实践",

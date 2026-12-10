@@ -1,6 +1,6 @@
-import { LevelManager } from './level_manager.js?v=24';
-import { resetInput } from './input.js?v=24';
-import { VictoryEffect } from './VictoryEffect.js?v=24';
+import { LevelManager } from './level_manager.js?v=25';
+import { resetInput } from './input.js?v=25';
+import { VictoryEffect } from './VictoryEffect.js?v=25';
 
 let entered = false;
 let transitioning = false;

@@ -1,7 +1,7 @@
-import {CustomLevel as level} from './levels/custom.js?v=24';
-import {LevelManager} from './level_manager.js?v=24';
-import {car} from './car.js?v=24';
-import {resetInput} from './input.js?v=24';
+import {CustomLevel as level} from './levels/custom.js?v=25';
+import {LevelManager} from './level_manager.js?v=25';
+import {car} from './car.js?v=25';
+import {resetInput} from './input.js?v=25';
 const el=id=>document.getElementById(id);
 let tool='rectangle',drag=null;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -13,7 +13,7 @@ export function initCustomEditor(){
  const point=e=>{const box=canvas.getBoundingClientRect(),t=canvas.worldTransform;const b=level.activityBounds;return {x:clamp((e.clientX-box.left-t.x)/t.zoom,b.left,b.right),y:clamp((e.clientY-box.top-t.y)/t.zoom,b.top,b.bottom)};};
  el('custom-tool').addEventListener('change',()=>{tool=el('custom-tool').value;drag=null;level.preview=null;message('');});
  for(const [id,key] of [['custom-fill','fill'],['custom-stroke','stroke']])el(id).addEventListener('input',()=>{if(level.obstacles[level.selected]){level.obstacles[level.selected][key]=el(id).value;refresh();}});
- el('custom-angle').addEventListener('input',()=>{if(level.startPlaced){level.start.angle=Number(el('custom-angle').value)*Math.PI/180;Object.assign(car,level.start);}});
+ el('custom-angle').addEventListener('input',()=>{el('custom-angle-value').value=el('custom-angle').value+'°';if(level.startPlaced){level.start.angle=Number(el('custom-angle').value)*Math.PI/180;Object.assign(car,level.start);}});
  el('custom-delete').addEventListener('click',()=>{if(level.selected>=0){level.obstacles.splice(level.selected,1);select(-1);refresh();}});
  el('custom-start').addEventListener('click',()=>{refresh();const error=level.startError();if(error){message(error);return;}level.running=true;level.selected=-1;LevelManager.loadLevel(5);message('碰到旗杆底部即可通关。');});
  el('custom-edit').addEventListener('click',()=>{level.running=false;LevelManager.loadLevel(5);message('编辑模式：驾驶已暂停。');});
