@@ -1,10 +1,12 @@
-import {initCustomEditor,updateCustomEditor} from './custom-editor.js?v=23';
-import { car, toggleIdleGear } from './car.js?v=23';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=23';
-import { LevelManager } from './level_manager.js?v=23';
-import { resetInput, isKeyPressed } from './input.js?v=23';
+import {initMapView} from './map-view.js?v=24';
+import {initCustomEditor,updateCustomEditor} from './custom-editor.js?v=24';
+import { car, toggleIdleGear } from './car.js?v=24';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=24';
+import { LevelManager } from './level_manager.js?v=24';
+import { resetInput, isKeyPressed } from './input.js?v=24';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
+let realNoticeUntil=0;
 const names=['基础倒车入库','窄路倒车入库','侧方位停车','狭窄路段实践','科目二分项训练','自定义模式'];
 const categories=['基础训练','进阶训练','专项训练','综合训练','考试场地','自由编辑'];
 function selectLevel(index) {
@@ -32,6 +34,7 @@ function pressed(button, state) {
 }
 function updateMode() {
     const practice = CAR_CONFIG.gameMode==='practice';
+    realNoticeUntil=practice?0:performance.now()+2000;
     pressed(byId('btn-practice'),practice); pressed(byId('btn-real'),!practice);
     byId('difficulty-label').textContent=practice?'练习模式':'真实模式';
     byId('difficulty-label').title=practice?'切换到真实模式':'切换到练习模式';
@@ -44,6 +47,7 @@ function setMode(mode) {
 }
 export function initUI() {
     initCustomEditor();
+    initMapView();
     const select=byId('level-select'), cards=byId('level-cards');
     LevelManager.levels.forEach((level,index)=>{
         const option=document.createElement('option'); option.value=index;option.textContent=level.name;select.appendChild(option);
@@ -86,7 +90,11 @@ export function initUI() {
     updateMode();
     byId('coursesBtn').setAttribute('aria-expanded','false');
     byId('coursesBtn').setAttribute('aria-controls','level-panel');
-    byId('coursesBtn').addEventListener('click',()=>setCourseDrawer(true));
+    byId('coursesBtn').addEventListener('click',async()=>{
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else if(document.querySelector('.map-expanded'))byId('fullscreenBtn').click();
+        setCourseDrawer(true);
+    });
     byId('closeCoursesBtn').addEventListener('click',()=>setCourseDrawer(false));
     byId('course-backdrop').addEventListener('click',()=>setCourseDrawer(false));
     byId('level-panel').addEventListener('keydown',event=>{
@@ -133,8 +141,9 @@ export function updateUI(alpha = 1) {
     }
     byId('nextBtn').hidden=staged?activeLevel.stageIndex===activeLevel.stages.length-1:LevelManager.levels.indexOf(activeLevel)===LevelManager.levels.length-1;
     byId('nextBtn').textContent=staged?'下一阶段 →':'下一关 →';
-    const status=byId('training-status');status.hidden=completed || (LevelManager.parkedTime<=0 && CAR_CONFIG.gameMode!=='real');
-    const text=LevelManager.parkedTime>0?'已入位，保持停稳…':CAR_CONFIG.gameMode==='real'?'真实模式 · 压线将返回起点':'';
+    const showReal=CAR_CONFIG.gameMode==='real' && performance.now()<realNoticeUntil;
+    const status=byId('training-status');status.hidden=completed || (LevelManager.parkedTime<=0 && !showReal);
+    const text=LevelManager.parkedTime>0?'已入位，保持停稳…':showReal?'真实模式 · 压线将返回起点':'';
     if(status.textContent!==text)status.textContent=text;
     document.querySelectorAll('kbd').forEach(key=>key.classList.toggle('active',isKeyPressed(key.textContent.toLowerCase())));
 }

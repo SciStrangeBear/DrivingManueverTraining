@@ -1,7 +1,8 @@
-import { drawVisionAids } from './vision.js?v=23';
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=23';
-import { car } from './car.js?v=23';
-import { LevelManager } from './level_manager.js?v=23';
+import {mapTransform} from './map-view.js?v=24';
+import { drawVisionAids } from './vision.js?v=24';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=24';
+import { car } from './car.js?v=24';
+import { LevelManager } from './level_manager.js?v=24';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;
@@ -25,12 +26,13 @@ export function draw(ctx, carImg) {
     const sideParking = LevelManager.levels.indexOf(LevelManager.currentLevel) === 2;
     const bounds = LevelManager.currentLevel?.viewBounds || (sideParking ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620});
     const usableHeight=Math.max(100,h-116);
-    const zoom=Math.min((w-40)/(bounds.right-bounds.left),usableHeight/(bounds.bottom-bounds.top));
-    ctx.translate((w-(bounds.right-bounds.left)*zoom)/2-bounds.left*zoom,
-        58+(usableHeight-(bounds.bottom-bounds.top)*zoom)/2-bounds.top*zoom);
-    ctx.scale(zoom,zoom);
-    const transform=ctx.getTransform();
-    ctx.canvas.worldTransform={zoom:transform.a/dpr,x:transform.e/dpr,y:transform.f/dpr};
+    const fitted=Math.min((w-40)/(bounds.right-bounds.left),usableHeight/(bounds.bottom-bounds.top));
+    const base={zoom:fitted,x:(w-(bounds.right-bounds.left)*fitted)/2-bounds.left*fitted,
+        y:58+(usableHeight-(bounds.bottom-bounds.top)*fitted)/2-bounds.top*fitted};
+    const view=mapTransform(base,w,h,LevelManager.currentLevel?.name+JSON.stringify(bounds));
+    const zoom=view.zoom;
+    ctx.translate(view.x,view.y);ctx.scale(zoom,zoom);
+    ctx.canvas.worldTransform=view;
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';

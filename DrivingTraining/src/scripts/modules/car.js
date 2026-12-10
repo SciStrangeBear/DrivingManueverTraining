@@ -1,7 +1,7 @@
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, IDLE_CANCEL_BRAKE_SECONDS, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=23';
-import { getKeyFactor, isKeyPressed, consumeKeyPress, getKeyHoldId } from './input.js?v=23';
-import { LevelManager } from './level_manager.js?v=23';
-import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=23';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, IDLE_SPEED_KMH, IDLE_CANCEL_BRAKE_SECONDS, PREDICT_CONFIG, SCALE, QUICK_STEER_SPEED, STEERING_CONFIG, SIMULATION_HZ } from './config.js?v=24';
+import { getKeyFactor, isKeyPressed, consumeKeyPress, getKeyHoldId } from './input.js?v=24';
+import { LevelManager } from './level_manager.js?v=24';
+import { advancePose, advanceWithinBounds, lineHitsBody } from './geometry.js?v=24';
 
 export const car = {
     x: window.innerWidth / 2,
