@@ -1,7 +1,7 @@
-import {CustomLevel as level} from './levels/custom.js?v=27';
-import {LevelManager} from './level_manager.js?v=27';
-import {car} from './car.js?v=27';
-import {resetInput} from './input.js?v=27';
+import {CustomLevel as level} from './levels/custom.js?v=28';
+import {LevelManager} from './level_manager.js?v=28';
+import {car} from './car.js?v=28';
+import {resetInput} from './input.js?v=28';
 const el=id=>document.getElementById(id);
 let tool='rectangle',drag=null;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));

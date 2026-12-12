@@ -1,13 +1,13 @@
-import {car} from './car.js?v=27';
-import {LevelManager as LM} from './level_manager.js?v=27';
-import {CAR_CONFIG} from './config.js?v=27';
-import {isKeyPressed,resetInput} from './input.js?v=27';
+import {car,updatePrediction} from './car.js?v=28';
+import {LevelManager as LM} from './level_manager.js?v=28';
+import {CAR_CONFIG} from './config.js?v=28';
+import {isKeyPressed,resetInput} from './input.js?v=28';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const KEY='driving-recordings-v1', fields=['x','y','angle','speed','steerAngle','idleEnabled','idleDirection'];
 let library=[], recording=null, playback=null, saved=null, last=null;
 let answerRequest=null, libraryView=false;
 const pose=()=>fields.map(k=>car[k]);
-const apply=f=>{fields.forEach((k,i)=>car[k]=f[i]);car.previousSteerAngle=car.steerAngle;car.predictedTrails={fl:[],fr:[],rl:[],rr:[]};};
+const apply=f=>{fields.forEach((k,i)=>car[k]=f[i]);car.previousSteerAngle=car.steerAngle;car.showPrediction=true;car.predictionAlpha=1;updatePrediction(true);};
 function mapData(){const l=LM.currentLevel;return {level:LM.levels.indexOf(l),stage:l.stageIndex??0,name:l.name,mode:CAR_CONFIG.gameMode,custom:l.custom?clone({obstacles:l.obstacles,start:l.start,startPlaced:l.startPlaced,target:l.target,running:l.running}):null};}
 function message(t){$('record-status').textContent=t;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(library));return true;}catch{message('本地空间不足，请导出备份后删除旧录制。');return false;}}
@@ -26,10 +26,10 @@ export function beforeRecordTick(){if(recording){const c='wasdqetb'.split('').fi
 function loadMap(m){const l=LM.levels[m.level];if(l.stages)l.selectStage(m.stage);if(m.custom)Object.assign(l,clone(m.custom));LM.loadLevel(m.level);}
 function lock(on){document.body.classList.toggle('is-replaying',on);for(const sel of ['.topbar','#custom-editor','#stage','#ui','.mobile-controls'])document.querySelector(sel).inert=on;}
 export function stopPlayback(){if(!playback)return;playback=null;loadMap(saved.map);Object.assign(LM.currentLevel,saved.level);Object.assign(car,saved.car);LM.completed=saved.completed;LM.parkedTime=saved.parkedTime;resetInput();lock(false);$('replay-controls').hidden=true;saved=null;message('已退出播放，返回原来的训练状态。');}
-function play(r){stopRecording();saved={map:mapData(),level:clone(Object.fromEntries(Object.entries(LM.currentLevel).filter(([k,v])=>typeof v!=='function'&&!['start','description','viewBounds','victoryHoldDuration'].includes(k)))),car:clone(car),completed:LM.completed,parkedTime:LM.parkedTime};loadMap(r.map);playback={r,time:0,paused:false};last=null;apply(r.initial);lock(true);$('record-library').close();$('replay-controls').hidden=false;$('replay-pause').textContent='暂停';message('正在播放：'+r.name);}
+function play(r){stopRecording();saved={map:mapData(),level:clone(Object.fromEntries(Object.entries(LM.currentLevel).filter(([k,v])=>typeof v!=='function'&&!['start','description','viewBounds','victoryHoldDuration'].includes(k)))),car:clone(car),completed:LM.completed,parkedTime:LM.parkedTime};loadMap(r.map);playback={r,time:0,paused:false,speed:1};$('replay-speed').value='1';last=null;apply(r.initial);lock(true);$('record-library').close();$('replay-controls').hidden=false;$('replay-pause').textContent='暂停';message('正在播放：'+r.name);}
 export function playbackFrame(now){
  if(!playback)return false;
- const p=playback,r=p.r;if(last!==null&&!p.paused&&!document.hidden)p.time=Math.min(r.duration,p.time+Math.min((now-last)/1000,.1));last=now;
+ const p=playback,r=p.r;if(last!==null&&!p.paused&&!document.hidden)p.time=Math.min(r.duration,p.time+Math.min(Math.max((now-last)/1000,0),.1)*p.speed);last=now;
  const i=Math.min(r.frames.length-1,Math.max(0,Math.floor(p.time/r.step)));apply(r.frames[i]);
  $('replay-time').textContent=`${p.time.toFixed(1)} / ${r.duration.toFixed(1)} 秒`;
  const cue=r.notes.filter(n=>n.time<=p.time).at(-1);$('replay-note').textContent=cue?cue.text:'';
@@ -88,6 +88,7 @@ export function initRecordings(){
  $('record-btn').onclick=()=>{if(recording){stopRecording();return;}if(playback||!LM.currentLevel||LM.completed||(LM.currentLevel.custom&&!LM.currentLevel.running)){message('请先开始或重新开始训练，再录制。');return;}recording={id:Date.now().toString(36),name:new Date().toLocaleString()+' 录制',map:mapData(),initial:pose(),frames:[],commands:[],notes:[],step:1/60,answer:false};$('record-btn').textContent='■ 停止录制';message('录制中，最长 60 秒；通关自动保存。');};
  for(const [id,answers] of [['record-open',false],['answers-open',true]])$(id).onclick=()=>openLibrary(answers);
  $('library-close').onclick=()=>$('record-library').close();
+ $('replay-speed').onchange=()=>{if(!playback)return;const speed=Number($('replay-speed').value);if([.5,1,2].includes(speed)){playback.speed=speed;last=null;}};
  $('replay-stop').onclick=stopPlayback;$('replay-pause').onclick=()=>{if(playback.time>=playback.r.duration)playback.time=0;playback.paused=!playback.paused;$('replay-pause').textContent=playback.paused?'继续':'暂停';last=null;};
  $('record-import').onchange=async e=>{try{for(const file of e.target.files){if(file.size>5000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='driving-recording'||data.version!==1||!valid(data.recording))throw Error();const r=data.recording;r.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);library.unshift(r);}persist();render();message('导入完成。');}catch{message('导入失败：文件格式、数据或版本不受支持。');}e.target.value='';};
 }

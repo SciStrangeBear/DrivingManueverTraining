@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{children:[],textContent:'',classList:{toggle(){}},replaceChildren(){this.children=[];this.textContent='';},append(...items){this.children.push(...items);},showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(id);};
 globalThis.window={innerWidth:1200,innerHeight:800};globalThis.document={getElementById:node,querySelector:node,querySelectorAll:()=>[],createElement:()=>node(Math.random())};globalThis.ResizeObserver=class{observe(){}};globalThis.localStorage={getItem:()=> '[]'};
-const {initRecordings,loadReferenceAnswers}=await import('../src/scripts/modules/recordings.js?v=27');
+const {initRecordings,loadReferenceAnswers}=await import('../src/scripts/modules/recordings.js?v=28');
 let release;const gate=new Promise(r=>release=r);const requests=[];
 globalThis.fetch=async url=>{requests.push(String(url));await gate;return {ok:true,json:async()=>JSON.parse(readFileSync(url,'utf8'))};};
 initRecordings();const pending=node('answers-open').onclick();
