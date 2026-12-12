@@ -1,4 +1,4 @@
-const CACHE_NAME = 'driving-sim-v26-recordings';
+const CACHE_NAME = 'driving-sim-v26-recordings-level4-answer';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
@@ -26,6 +26,7 @@ const ASSETS_TO_CACHE = [
   './assets/icons/steering-wheel.svg?v=1',
   './manifest.json',
   './assets/answers/index.json',
+  './assets/answers/level4.json',
   './assets/icons/icon-192x192.png',
   './assets/icons/icon-512x512.png',
   './scripts/modules/levels/level1.js?v=26',
