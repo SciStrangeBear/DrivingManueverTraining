@@ -1,11 +1,12 @@
-import { initEntry, isTrainingActive } from './modules/entry.js?v=25';
-import { createStepper } from './modules/clock.js?v=25';
-import { updateCar } from './modules/car.js?v=25';
-import { draw } from './modules/renderer.js?v=25';
-import { initInput } from './modules/input.js?v=25';
-import { initUI, updateUI } from './modules/ui.js?v=25';
-import { LevelManager } from './modules/level_manager.js?v=25';
-import { VictoryEffect } from './modules/VictoryEffect.js?v=25';
+import {initRecordings,captureTick,beforeRecordTick,playbackFrame} from './modules/recordings.js?v=26';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=26';
+import { createStepper } from './modules/clock.js?v=26';
+import { updateCar } from './modules/car.js?v=26';
+import { draw } from './modules/renderer.js?v=26';
+import { initInput } from './modules/input.js?v=26';
+import { initUI, updateUI } from './modules/ui.js?v=26';
+import { LevelManager } from './modules/level_manager.js?v=26';
+import { VictoryEffect } from './modules/VictoryEffect.js?v=26';
 
 const canvas = document.getElementById('simCanvas');
 if (!canvas) {
@@ -48,6 +49,7 @@ function init() {
         VictoryEffect.init(); // 恢复初始化
         initUI();
         initEntry();
+        initRecordings();
 
         // 确保画布尺寸正确
         if (canvas) {
@@ -64,14 +66,18 @@ function init() {
 }
 
 const stepper = createStepper(dt => {
+    beforeRecordTick();
     updateCar();
-    if (LevelManager.update(dt)) VictoryEffect.play();
+    const won=LevelManager.update(dt);
+    captureTick(dt,won);
+    if (won) VictoryEffect.play();
 });
 document.addEventListener('visibilitychange', () => stepper.reset());
 window.addEventListener('blur', () => stepper.reset());
 function loop(now) {
     try {
-        if (!document.hidden && isTrainingActive()) stepper.tick(now);
+        if (playbackFrame(now)) stepper.reset();
+        else if (!document.hidden && !document.getElementById('record-library').open && isTrainingActive()) stepper.tick(now);
         else stepper.reset();
         if (ctx && !document.getElementById('training-app').hidden) draw(ctx, carImg);
         updateUI(stepper.alpha);

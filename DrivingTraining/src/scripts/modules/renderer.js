@@ -1,8 +1,8 @@
-import {mapTransform} from './map-view.js?v=25';
-import { drawVisionAids } from './vision.js?v=25';
-import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=25';
-import { car } from './car.js?v=25';
-import { LevelManager } from './level_manager.js?v=25';
+import {mapTransform} from './map-view.js?v=26';
+import { drawVisionAids } from './vision.js?v=26';
+import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=26';
+import { car } from './car.js?v=26';
+import { LevelManager } from './level_manager.js?v=26';
 
 export function draw(ctx, carImg) {
     const dpr = window.devicePixelRatio || 1;

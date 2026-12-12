@@ -1,6 +1,6 @@
-import { getCarBounds } from '../geometry.js?v=25';
-import { car } from '../car.js?v=25';
-import { CAR_CONFIG } from '../config.js?v=25';
+import { getCarBounds } from '../geometry.js?v=26';
+import { car } from '../car.js?v=26';
+import { CAR_CONFIG } from '../config.js?v=26';
 
 export const Level1 = {
     name: "关卡 1: 基础倒车入库",

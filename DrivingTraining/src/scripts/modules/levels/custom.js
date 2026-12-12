@@ -1,5 +1,5 @@
-import {car} from '../car.js?v=25';
-import {getCarBounds,lineHitsBody,bodyInsideBounds} from '../geometry.js?v=25';
+import {car} from '../car.js?v=26';
+import {getCarBounds,lineHitsBody,bodyInsideBounds} from '../geometry.js?v=26';
 
 export const CustomLevel={
  name:'自定义模式',description:'绘制障碍物，放置车辆和旗帜后开始。碰到旗杆底部即可通关。',
