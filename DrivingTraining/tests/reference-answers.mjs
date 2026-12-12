@@ -9,8 +9,8 @@ assert.equal(data.format,'driving-recording');assert.equal(data.version,1);asser
 assert.ok(r.duration<=60);assert.equal(r.frames.length*r.step,r.duration);
 for(const f of [r.initial,...r.frames]){assert.equal(f.length,7);assert.ok(f.every((v,i)=>i===5?typeof v==='boolean':Number.isFinite(v)));}
 globalThis.window={innerWidth:1200,innerHeight:800};globalThis.document={getElementById:()=>null,querySelectorAll:()=>[]};globalThis.cancelAnimationFrame=()=>{};
-const {car}=await import('../src/scripts/modules/car.js?v=28');
-const {LevelManager:LM}=await import('../src/scripts/modules/level_manager.js?v=28');
+const {car}=await import('../src/scripts/modules/car.js?v=29');
+const {LevelManager:LM}=await import('../src/scripts/modules/level_manager.js?v=29');
 LM.init();LM.loadLevel(r.map.level);
 const fields=['x','y','angle','speed','steerAngle','idleEnabled','idleDirection'];fields.forEach((key,i)=>car[key]=r.frames.at(-1)[i]);
 assert.equal(LM.currentLevel.checkVictoryCondition(),true,'Final frame must satisfy the fourth course victory condition');

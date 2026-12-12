@@ -1,7 +1,7 @@
-import {car,updatePrediction} from './car.js?v=28';
-import {LevelManager as LM} from './level_manager.js?v=28';
-import {CAR_CONFIG} from './config.js?v=28';
-import {isKeyPressed,resetInput} from './input.js?v=28';
+import {car,updatePrediction} from './car.js?v=29';
+import {LevelManager as LM} from './level_manager.js?v=29';
+import {CAR_CONFIG} from './config.js?v=29';
+import {isKeyPressed,resetInput} from './input.js?v=29';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const KEY='driving-recordings-v1', fields=['x','y','angle','speed','steerAngle','idleEnabled','idleDirection'];
 let library=[], recording=null, playback=null, saved=null, last=null;

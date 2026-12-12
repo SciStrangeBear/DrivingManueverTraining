@@ -1,12 +1,12 @@
-import {CustomLevel} from './levels/custom.js?v=28';
-import { resetInput } from './input.js?v=28';
-import { VictoryEffect } from './VictoryEffect.js?v=28';
-import { car } from './car.js?v=28';
-import { Level1 } from './levels/level1.js?v=28';
-import { Level2 } from './levels/level2.js?v=28';
-import { Level3 } from './levels/level3.js?v=28';
-import { Level4 } from './levels/level4.js?v=28';
-import { Level5 } from './levels/level5.js?v=28';
+import {CustomLevel} from './levels/custom.js?v=29';
+import { resetInput } from './input.js?v=29';
+import { VictoryEffect } from './VictoryEffect.js?v=29';
+import { car } from './car.js?v=29';
+import { Level1 } from './levels/level1.js?v=29';
+import { Level2 } from './levels/level2.js?v=29';
+import { Level3 } from './levels/level3.js?v=29';
+import { Level4 } from './levels/level4.js?v=29';
+import { Level5 } from './levels/level5.js?v=29';
 
 export const LevelManager = {
     currentLevel: null,

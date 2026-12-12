@@ -31,6 +31,10 @@ export function initInput() {
     document.addEventListener('visibilitychange', () => { if(document.hidden) resetInput(); });
     document.querySelectorAll('.control-btn').forEach(btn => {
         btn.style.touchAction='none';
+        // Suppress browser selection/long-press menus without changing pointer capture.
+        for (const event of ['selectstart','contextmenu','dragstart']) {
+            btn.addEventListener(event, e => e.preventDefault());
+        }
         btn.addEventListener('pointerdown', e => {
             e.preventDefault(); btn.setPointerCapture(e.pointerId);
             pointers.set(e.pointerId,btn.dataset.key); sync(btn.dataset.key);
