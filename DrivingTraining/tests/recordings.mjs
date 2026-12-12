@@ -5,9 +5,9 @@ globalThis.document={hidden:false,getElementById:node,querySelector:node,querySe
 globalThis.cancelAnimationFrame=()=>{};globalThis.fetch=async()=>({json:async()=>[]});
 globalThis.ResizeObserver=class{observe(){}};
 let stored='[]';globalThis.localStorage={getItem:()=>stored,setItem:(k,v)=>stored=v};
-const {LevelManager:LM}=await import('../src/scripts/modules/level_manager.js?v=26');
-const {car}=await import('../src/scripts/modules/car.js?v=26');
-const r=await import('../src/scripts/modules/recordings.js?v=26');
+const {LevelManager:LM}=await import('../src/scripts/modules/level_manager.js?v=27');
+const {car}=await import('../src/scripts/modules/car.js?v=27');
+const r=await import('../src/scripts/modules/recordings.js?v=27');
 LM.init();r.initRecordings();
 node('record-btn').onclick();r.beforeRecordTick();car.x+=10;r.captureTick(1/60,false);node('record-btn').onclick();
 let lib=JSON.parse(stored);assert.equal(lib.length,1);assert.equal(lib[0].frames[0][0],car.x);assert.ok(lib[0].commands.length);assert.equal(lib[0].reason,'手动停止');

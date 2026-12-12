@@ -1,27 +1,27 @@
-const CACHE_NAME = 'driving-sim-v26-recordings-level4-answer';
+const CACHE_NAME = 'driving-sim-v27-reference-loading';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
-  './styles/visual.css?v=26',
-  './scripts/main.js?v=26',
-  './scripts/modules/recordings.js?v=26',
-  './scripts/modules/car.js?v=26',
-  './scripts/modules/config.js?v=26',
-  './scripts/modules/input.js?v=26',
-  './scripts/modules/level_manager.js?v=26',
-  './scripts/modules/renderer.js?v=26',
-  './scripts/modules/ui.js?v=26',
-  './scripts/modules/entry.js?v=26',
-  './scripts/modules/geometry.js?v=26',
-  './scripts/modules/vision.js?v=26',
-  './scripts/modules/map-view.js?v=26',
-  './scripts/modules/custom-editor.js?v=26',
-  './scripts/modules/levels/custom.js?v=26',
-  './scripts/modules/clock.js?v=26',
-  './scripts/modules/VictoryEffect.js?v=26',
+  './styles/visual.css?v=27',
+  './scripts/main.js?v=27',
+  './scripts/modules/recordings.js?v=27',
+  './scripts/modules/car.js?v=27',
+  './scripts/modules/config.js?v=27',
+  './scripts/modules/input.js?v=27',
+  './scripts/modules/level_manager.js?v=27',
+  './scripts/modules/renderer.js?v=27',
+  './scripts/modules/ui.js?v=27',
+  './scripts/modules/entry.js?v=27',
+  './scripts/modules/geometry.js?v=27',
+  './scripts/modules/vision.js?v=27',
+  './scripts/modules/map-view.js?v=27',
+  './scripts/modules/custom-editor.js?v=27',
+  './scripts/modules/levels/custom.js?v=27',
+  './scripts/modules/clock.js?v=27',
+  './scripts/modules/VictoryEffect.js?v=27',
   './assets/images/car.png',
   './assets/icons/steering-wheel.svg?v=1',
   './manifest.json',
@@ -29,11 +29,11 @@ const ASSETS_TO_CACHE = [
   './assets/answers/level4.json',
   './assets/icons/icon-192x192.png',
   './assets/icons/icon-512x512.png',
-  './scripts/modules/levels/level1.js?v=26',
-  './scripts/modules/levels/level2.js?v=26',
-  './scripts/modules/levels/level3.js?v=26',
-  './scripts/modules/levels/level4.js?v=26',
-  './scripts/modules/levels/level5.js?v=26'
+  './scripts/modules/levels/level1.js?v=27',
+  './scripts/modules/levels/level2.js?v=27',
+  './scripts/modules/levels/level3.js?v=27',
+  './scripts/modules/levels/level4.js?v=27',
+  './scripts/modules/levels/level5.js?v=27'
 ];
 
 // 安装 Service Worker
@@ -70,14 +70,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE_NAME).then(async cache => {
       // HTML must update online; versioned modules are read only from this release.
-      if(page) {
+      if(page || new URL(event.request.url).pathname.includes('/assets/answers/')) {
         try {
           const response=await fetch(event.request,{cache:'no-store'});
           if(!response.ok)throw new Error('Page unavailable');
           await cache.put(event.request,response.clone());
           return response;
         } catch(error) {
-          const cached=await cache.match(event.request) || await cache.match('./views/index.html');
+          const cached=await cache.match(event.request) || (page ? await cache.match('./views/index.html') : null);
           if(cached)return cached;
           throw error;
         }

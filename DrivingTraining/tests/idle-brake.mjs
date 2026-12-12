@@ -5,11 +5,11 @@ globalThis.performance={now:()=>now};
 globalThis.window={innerWidth:1200,innerHeight:800,addEventListener:(name,fn)=>events[name]=fn};
 globalThis.document={getElementById:()=>null,querySelectorAll:selector=>selector==='.control-btn'?[button]:[],addEventListener(){}};
 globalThis.cancelAnimationFrame=()=>{};
-const {car,updateCar,toggleIdleGear}=await import('../src/scripts/modules/car.js?v=26');
-const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=26');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=26');
-const {createStepper}=await import('../src/scripts/modules/clock.js?v=26');
-const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=26');
+const {car,updateCar,toggleIdleGear}=await import('../src/scripts/modules/car.js?v=27');
+const {initInput,isKeyPressed}=await import('../src/scripts/modules/input.js?v=27');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=27');
+const {createStepper}=await import('../src/scripts/modules/clock.js?v=27');
+const {SPEED_TO_KMH_FACTOR}=await import('../src/scripts/modules/config.js?v=27');
 initInput();LevelManager.init();
 const down=key=>events.keydown({key,preventDefault(){}}),up=key=>events.keyup({key});
 function reset(direction){LevelManager.loadLevel(0);LevelManager.activityBounds={left:-20000,right:20000,top:-20000,bottom:20000};Object.assign(car,{x:0,y:0,angle:0,idleEnabled:true,idleDirection:direction});}

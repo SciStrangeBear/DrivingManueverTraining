@@ -1,12 +1,12 @@
-import {initRecordings,captureTick,beforeRecordTick,playbackFrame} from './modules/recordings.js?v=26';
-import { initEntry, isTrainingActive } from './modules/entry.js?v=26';
-import { createStepper } from './modules/clock.js?v=26';
-import { updateCar } from './modules/car.js?v=26';
-import { draw } from './modules/renderer.js?v=26';
-import { initInput } from './modules/input.js?v=26';
-import { initUI, updateUI } from './modules/ui.js?v=26';
-import { LevelManager } from './modules/level_manager.js?v=26';
-import { VictoryEffect } from './modules/VictoryEffect.js?v=26';
+import {initRecordings,captureTick,beforeRecordTick,playbackFrame} from './modules/recordings.js?v=27';
+import { initEntry, isTrainingActive } from './modules/entry.js?v=27';
+import { createStepper } from './modules/clock.js?v=27';
+import { updateCar } from './modules/car.js?v=27';
+import { draw } from './modules/renderer.js?v=27';
+import { initInput } from './modules/input.js?v=27';
+import { initUI, updateUI } from './modules/ui.js?v=27';
+import { LevelManager } from './modules/level_manager.js?v=27';
+import { VictoryEffect } from './modules/VictoryEffect.js?v=27';
 
 const canvas = document.getElementById('simCanvas');
 if (!canvas) {

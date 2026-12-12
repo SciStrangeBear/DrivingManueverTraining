@@ -1,9 +1,9 @@
-import {initMapView} from './map-view.js?v=26';
-import {initCustomEditor,updateCustomEditor} from './custom-editor.js?v=26';
-import { car, toggleIdleGear } from './car.js?v=26';
-import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=26';
-import { LevelManager } from './level_manager.js?v=26';
-import { resetInput, isKeyPressed } from './input.js?v=26';
+import {initMapView} from './map-view.js?v=27';
+import {initCustomEditor,updateCustomEditor} from './custom-editor.js?v=27';
+import { car, toggleIdleGear } from './car.js?v=27';
+import { CAR_CONFIG, SPEED_TO_KMH_FACTOR, STEERING_CONFIG } from './config.js?v=27';
+import { LevelManager } from './level_manager.js?v=27';
+import { resetInput, isKeyPressed } from './input.js?v=27';
 const byId = id => document.getElementById(id);
 let activeLevel = null;
 let realNoticeUntil=0;

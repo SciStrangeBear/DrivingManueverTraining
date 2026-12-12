@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapTransform,zoomMapAt,resetMapView} from '../src/scripts/modules/map-view.js?v=26';
+import {mapTransform,zoomMapAt,resetMapView} from '../src/scripts/modules/map-view.js?v=27';
 const base={zoom:.8,x:100,y:50};
 let view=mapTransform(base,1000,800,'one');
 assert.equal(view.zoom,.8);

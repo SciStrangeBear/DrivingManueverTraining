@@ -1,10 +1,11 @@
-import {car} from './car.js?v=26';
-import {LevelManager as LM} from './level_manager.js?v=26';
-import {CAR_CONFIG} from './config.js?v=26';
-import {isKeyPressed,resetInput} from './input.js?v=26';
+import {car} from './car.js?v=27';
+import {LevelManager as LM} from './level_manager.js?v=27';
+import {CAR_CONFIG} from './config.js?v=27';
+import {isKeyPressed,resetInput} from './input.js?v=27';
 const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
 const KEY='driving-recordings-v1', fields=['x','y','angle','speed','steerAngle','idleEnabled','idleDirection'];
 let library=[], recording=null, playback=null, saved=null, last=null;
+let answerRequest=null, libraryView=false;
 const pose=()=>fields.map(k=>car[k]);
 const apply=f=>{fields.forEach((k,i)=>car[k]=f[i]);car.previousSteerAngle=car.steerAngle;car.predictedTrails={fl:[],fr:[],rl:[],rr:[]};};
 function mapData(){const l=LM.currentLevel;return {level:LM.levels.indexOf(l),stage:l.stageIndex??0,name:l.name,mode:CAR_CONFIG.gameMode,custom:l.custom?clone({obstacles:l.obstacles,start:l.start,startPlaced:l.startPlaced,target:l.target,running:l.running}):null};}
@@ -49,13 +50,43 @@ function render(answers=false){
 }
 function download(r){const url=URL.createObjectURL(new Blob([JSON.stringify({format:'driving-recording',version:1,recording:r})],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='driving-'+r.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function valid(r){return r&&typeof r.id==='string'&&typeof r.name==='string'&&Number.isInteger(r.map?.level)&&r.map.level>=0&&r.map.level<6&&Number.isInteger(r.map.stage)&&r.map.stage>=0&&r.map.stage<4&&Array.isArray(r.frames)&&r.frames.length>0&&r.frames.length<=7200&&Number.isFinite(r.step)&&r.step>0&&r.step<=.1&&Number.isFinite(r.duration)&&r.duration>0&&r.duration<=60.1&&Math.abs(r.duration-r.step*r.frames.length)<.01&&[r.initial,...r.frames].every(f=>Array.isArray(f)&&f.length===7&&f.every((v,i)=>i===5?typeof v==='boolean':Number.isFinite(v)))&&Array.isArray(r.notes)&&r.notes.every(n=>Number.isFinite(n.time)&&n.time>=0&&n.time<=r.duration&&typeof n.text==='string'&&n.text.length<=500)&&(r.map.level!==5?!r.map.custom:(r.map.level===5&&Array.isArray(r.map.custom.obstacles)&&r.map.custom.obstacles.length<=1000&&r.map.custom.obstacles.every(o=>['x','y','width','height'].every(k=>Number.isFinite(o[k]))&&['fill','stroke'].every(k=>/^#[0-9a-f]{6}$/i.test(o[k])))&&['x','y','angle'].every(k=>Number.isFinite(r.map.custom.start?.[k]))&&['x','y'].every(k=>Number.isFinite(r.map.custom.target?.[k]))));}
+// Resolve assets from this module, independently of the page's public/rewritten URL.
+export function loadReferenceAnswers(){
+ if(answerRequest)return answerRequest;
+ answerRequest=(async()=>{
+  const base=new URL('../../assets/answers/',import.meta.url);
+  const read=async url=>{const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('参考答案文件加载失败');return response.json();};
+  const files=await read(new URL('index.json',base));
+  if(!Array.isArray(files))throw new Error('参考答案目录格式错误');
+  const records=await Promise.all(files.map(async file=>{
+   if(typeof file!=='string'||!/^[a-zA-Z0-9_-]+\.json$/.test(file))throw new Error('参考答案文件名错误');
+   const data=await read(new URL(file,base));
+   if(data.format!=='driving-recording'||data.version!==1||!valid(data.recording)||!data.recording.won)throw new Error('参考答案数据校验失败');
+   return {...data.recording,answer:true,id:'bundled-'+file};
+  }));
+  for(const r of records){const i=library.findIndex(x=>x.id===r.id);if(i<0)library.push(r);else library[i]=r;}
+  return records;
+ })().finally(()=>{answerRequest=null;});
+ return answerRequest;
+}
+async function openLibrary(answers){
+ stopRecording();resetInput();libraryView=answers;render(answers);
+ $('record-library').showModal();
+ if(answers&&!library.some(r=>r.answer))$('record-list').textContent='正在加载参考答案…';
+ try{await loadReferenceAnswers();if($('record-library').open&&libraryView===answers)render(answers);}
+ catch(error){if(!$('record-library').open||libraryView!==answers)return;
+  render(answers);const status=document.createElement('p');status.textContent='网站参考答案暂时加载失败，请重试。'+error.message;
+  const retry=document.createElement('button');retry.className='secondary-btn';retry.textContent='重新加载参考答案';retry.onclick=()=>{$('record-library').close();openLibrary(answers);};
+  $('record-list').append(status,retry);
+ }
+}
 export function initRecordings(){
  new ResizeObserver(entries=>document.documentElement.style.setProperty('--record-bar-height',entries[0].contentRect.height+17+'px')).observe(document.querySelector('.record-bar'));
  try{library=JSON.parse(localStorage.getItem(KEY)||'[]').filter(valid);}catch{message('无法读取本地录制，仍可导入备份文件。');}
- fetch('../assets/answers/index.json').then(r=>r.json()).then(async files=>{for(const file of files){if(!/^[a-zA-Z0-9_-]+\.json$/.test(file))continue;try{const d=await (await fetch('../assets/answers/'+file)).json();if(valid(d.recording)&&d.recording.won){d.recording.answer=true;d.recording.id='bundled-'+file;if(!library.some(r=>r.id===d.recording.id))library.push(d.recording);}}catch{}}}).catch(()=>{});
+
  const originalLoad=LM.loadLevel;LM.loadLevel=function(...args){stopRecording('重新开始或切换地图');return originalLoad.apply(this,args);};
  $('record-btn').onclick=()=>{if(recording){stopRecording();return;}if(playback||!LM.currentLevel||LM.completed||(LM.currentLevel.custom&&!LM.currentLevel.running)){message('请先开始或重新开始训练，再录制。');return;}recording={id:Date.now().toString(36),name:new Date().toLocaleString()+' 录制',map:mapData(),initial:pose(),frames:[],commands:[],notes:[],step:1/60,answer:false};$('record-btn').textContent='■ 停止录制';message('录制中，最长 60 秒；通关自动保存。');};
- for(const [id,answers] of [['record-open',false],['answers-open',true]])$(id).onclick=()=>{stopRecording();resetInput();render(answers);$('record-library').showModal();};
+ for(const [id,answers] of [['record-open',false],['answers-open',true]])$(id).onclick=()=>openLibrary(answers);
  $('library-close').onclick=()=>$('record-library').close();
  $('replay-stop').onclick=stopPlayback;$('replay-pause').onclick=()=>{if(playback.time>=playback.r.duration)playback.time=0;playback.paused=!playback.paused;$('replay-pause').textContent=playback.paused?'继续':'暂停';last=null;};
  $('record-import').onchange=async e=>{try{for(const file of e.target.files){if(file.size>5000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='driving-recording'||data.version!==1||!valid(data.recording))throw Error();const r=data.recording;r.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);library.unshift(r);}persist();render();message('导入完成。');}catch{message('导入失败：文件格式、数据或版本不受支持。');}e.target.value='';};

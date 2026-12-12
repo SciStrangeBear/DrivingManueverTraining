@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 globalThis.window={innerWidth:1200,innerHeight:800};
 globalThis.document={getElementById:()=>null,querySelectorAll:()=>[]};globalThis.cancelAnimationFrame=()=>{};
-const {car,updateCar}=await import('../src/scripts/modules/car.js?v=26');
-const {CAR_CONFIG}=await import('../src/scripts/modules/config.js?v=26');
-const {CustomLevel:level}=await import('../src/scripts/modules/levels/custom.js?v=26');
-const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=26');
+const {car,updateCar}=await import('../src/scripts/modules/car.js?v=27');
+const {CAR_CONFIG}=await import('../src/scripts/modules/config.js?v=27');
+const {CustomLevel:level}=await import('../src/scripts/modules/levels/custom.js?v=27');
+const {LevelManager}=await import('../src/scripts/modules/level_manager.js?v=27');
 LevelManager.init();LevelManager.loadLevel(5);
 assert.equal(level.startError(),'请先放置车辆。');
 level.startPlaced=true;level.start={x:200,y:500,angle:0};assert.equal(level.startError(),'请放置目标旗帜。');
