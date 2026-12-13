@@ -1,11 +1,11 @@
-const CACHE_NAME = 'driving-sim-v29-bright-fireworks';
+const CACHE_NAME = 'driving-sim-v29-floating-wheel';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
-  './styles/visual.css?v=30',
+  './styles/visual.css?v=31',
   './scripts/main.js?v=29',
   './scripts/modules/recordings.js?v=29',
   './scripts/modules/car.js?v=29',

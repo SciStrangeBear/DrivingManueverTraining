@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="icon" type="image/svg+xml" sizes="any" href="../assets/icons/steering-wheel.svg?v=1"><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=30"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fbfaf7"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Driving Training · 驾驶练习室</title><link rel="icon" type="image/svg+xml" sizes="any" href="../assets/icons/steering-wheel.svg?v=1"><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/layout.css"><link rel="stylesheet" href="../styles/components.css"><link rel="stylesheet" href="../styles/entry.css?v=6"><link rel="stylesheet" href="../styles/visual.css?v=31"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#fbfaf7"><link rel="apple-touch-icon" href="../assets/icons/icon-192x192.png"></head>
 <body class="at-entry">
 <section id="entry-screen" class="entry-screen" aria-label="驾驶练习室入口">
 
@@ -22,7 +22,64 @@
 <aside id="level-panel" aria-label="训练课程" role="dialog" inert><div class="drawer-heading"><h2>训练课程</h2><button id="closeCoursesBtn" class="text-btn" aria-label="关闭训练课程">×</button></div><p class="muted intro">选择课程可重新开始训练。</p><div id="level-cards" class="level-cards"></div><label class="select-label" for="level-select">快速选择课程</label><select id="level-select" tabindex="-1"></select><section class="goal"><div class="eyebrow">YOUR GOAL / 本关目标</div><h2 id="level-name">基础倒车入库</h2><p id="level-description">将车辆停入绿色车位</p><p id="goal-rule" class="muted">完整入位，停稳 0.8 秒。</p></section><div class="mode-switch" aria-label="训练模式"><button id="btn-practice" class="mode-btn">练习</button><button id="btn-real" class="mode-btn">真实</button></div><p id="mode-description" class="mode-description">压线提示，可继续调整</p></aside>
 <div class="driving-column"><section id="custom-editor" hidden aria-label="自定义地图编辑器">
 <fieldset id="custom-fields"><legend class="custom-sr-only">地图设置</legend><div class="custom-fields-row"><label class="custom-tool-field">绘图工具<select id="custom-tool"><option value="rectangle">绘制长方形</option><option value="select">选择 / 移动 / 缩放</option><option value="car">放置车辆</option><option value="flag">放置旗帜</option></select></label><label>填充<input id="custom-fill" type="color" value="#c4c9bb"></label><label>边框<input id="custom-stroke" type="color" value="#626d58"></label><label class="custom-angle-field"><span>车头角度 <output id="custom-angle-value" for="custom-angle">−90°</output></span><input id="custom-angle" type="range" min="-180" max="180" value="-90" step="5" aria-label="车头角度"></label><button id="custom-delete" class="secondary-btn" type="button">删除所选</button></div></fieldset>
-<div class="custom-actions"><button id="custom-start" class="primary-btn">开始游戏</button><button id="custom-edit" class="secondary-btn" hidden>编辑地图</button><button id="custom-clear" class="secondary-btn">一键清图</button></div><p id="custom-message" role="status">拖动绘制长方形，再放置车辆和旗帜。选择工具可移动，拖动右下角方块可缩放。</p></section><section id="stage" class="stage" aria-label="驾驶训练场"><canvas id="simCanvas" aria-label="车辆与停车训练场地"></canvas><div class="stage-top"><div class="trail-tools"><button id="togglePredictionBtn" class="toggle-btn" aria-pressed="true">预测轮迹</button><button id="idleDriveBtn" class="toggle-btn" aria-pressed="false" title="D 挡前进怠速 5 km/h；再次点击或长按 B 1.5 秒取消">D</button><button id="idleReverseBtn" class="toggle-btn" aria-pressed="false" title="R 挡后退怠速 5 km/h；再次点击或长按 B 1.5 秒取消">R</button><button id="toggleMirrorsBtn" class="toggle-btn" aria-pressed="false" title="左右各 13°，基于国标范围推算的二维示意">后视镜</button><button id="toggleFrontBlindBtn" class="toggle-btn" aria-pressed="false" title="车头前方 2.8 m 的参数化地面盲区示意">前盲区</button></div></div><div class="scene-legend"><span><i class="start-dot"></i>起始车位</span><span><i class="target-dot"></i>目标车位</span><span class="wheel-legend">蓝色 · 前轮　红色 · 后轮</span></div><div id="training-status" class="training-status" role="status" hidden></div><div class="steering-instrument" aria-label="模拟方向盘" title="随实际前轮转角旋转，单侧满舵为一圈半"><span class="wheel-caption">方向盘</span><div class="wheel-housing"><span class="wheel-reference" aria-hidden="true"></span><svg id="steering-wheel" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="wheel-leather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#53605b"/><stop offset=".45" stop-color="#202a26"/><stop offset="1" stop-color="#111b16"/></linearGradient><linearGradient id="wheel-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e1e6e2"/><stop offset="1" stop-color="#88988d"/></linearGradient></defs><circle cx="80" cy="80" r="65" fill="none" stroke="#11241b" stroke-width="20"/><circle cx="80" cy="80" r="65" fill="none" stroke="url(#wheel-leather)" stroke-width="16"/><circle cx="80" cy="80" r="72" fill="none" stroke="#6b786f" stroke-width="1"/><path d="M19 63L68 72L92 72L141 63L139 78L100 91L91 143H69L60 91L21 78Z" fill="url(#wheel-metal)" stroke="#24372b" stroke-width="2"/><path d="M73 102H87L85 139H75Z" fill="#27392d"/><path d="M80 8V23" stroke="#e5c777" stroke-width="6" stroke-linecap="round"/><rect x="28" y="68" width="16" height="8" rx="3" fill="#28392f"/><rect x="116" y="68" width="16" height="8" rx="3" fill="#28392f"/><ellipse cx="80" cy="81" rx="26" ry="24" fill="url(#wheel-leather)" stroke="#66766a"/><path d="M74 80L80 74L86 80M80 74V87" fill="none" stroke="#b4c4b5" stroke-width="2" stroke-linecap="round"/></svg></div><span id="wheel-degrees" class="wheel-degrees">0°</span><span class="wheel-shortcut"><kbd>T</kbd> 0.5 秒回正</span></div><div class="map-view-tools"><span id="view-message" role="status"></span><button id="resetViewBtn" class="secondary-btn" title="恢复地图默认缩放">重置视野</button><button id="fullscreenBtn" class="secondary-btn" aria-pressed="false" title="全屏显示训练场">全屏</button></div><div id="completion" class="completion" hidden><span class="success-icon">✓</span><div><strong>训练完成</strong><p>继续练习或进入下一关。</p></div><button id="retryBtn" class="secondary-btn">再练一次</button><button id="nextBtn" class="primary-btn">下一关 →</button></div></section>
+<div class="custom-actions"><button id="custom-start" class="primary-btn">开始游戏</button><button id="custom-edit" class="secondary-btn" hidden>编辑地图</button><button id="custom-clear" class="secondary-btn">一键清图</button></div><p id="custom-message" role="status">拖动绘制长方形，再放置车辆和旗帜。选择工具可移动，拖动右下角方块可缩放。</p></section><section id="stage" class="stage" aria-label="驾驶训练场"><canvas id="simCanvas" aria-label="车辆与停车训练场地"></canvas><div class="stage-top"><div class="trail-tools"><button id="togglePredictionBtn" class="toggle-btn" aria-pressed="true">预测轮迹</button><button id="idleDriveBtn" class="toggle-btn" aria-pressed="false" title="D 挡前进怠速 5 km/h；再次点击或长按 B 1.5 秒取消">D</button><button id="idleReverseBtn" class="toggle-btn" aria-pressed="false" title="R 挡后退怠速 5 km/h；再次点击或长按 B 1.5 秒取消">R</button><button id="toggleMirrorsBtn" class="toggle-btn" aria-pressed="false" title="左右各 13°，基于国标范围推算的二维示意">后视镜</button><button id="toggleFrontBlindBtn" class="toggle-btn" aria-pressed="false" title="车头前方 2.8 m 的参数化地面盲区示意">前盲区</button></div></div><div class="scene-legend"><span><i class="start-dot"></i>起始车位</span><span><i class="target-dot"></i>目标车位</span><span class="wheel-legend">蓝色 · 前轮　红色 · 后轮</span></div><div id="training-status" class="training-status" role="status" hidden></div><div class="steering-instrument" aria-label="模拟方向盘" title="随实际前轮转角旋转，单侧满舵为一圈半">
+  <div class="wheel-housing">
+    <svg class="wheel-scale" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M20 44 A98 98 0 0 1 180 44" fill="none" stroke="#fff6e1" stroke-width="1.6"/>
+      <g stroke="#fff6e1" stroke-width="1.6">
+        <path id="wheel-tick" d="M100 0v10" transform="rotate(-54 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(13.5 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(27 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(40.5 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(67.5 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(81 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(94.5 100 100)"/>
+        <use href="#wheel-tick" transform="rotate(108 100 100)"/>
+      </g>
+      <path d="M93 -3H107L100 12Z" fill="#f5d69b" stroke="#745635" stroke-width=".8"/>
+    </svg>
+    <svg id="steering-wheel" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="wheel-rim">
+          <stop offset=".746" stop-color="#090a0c"/><stop offset=".805" stop-color="#222226"/>
+          <stop offset=".88" stop-color="#38383b"/><stop offset=".925" stop-color="#49494c"/>
+          <stop offset=".97" stop-color="#232326"/><stop offset="1" stop-color="#101012"/>
+        </radialGradient>
+        <linearGradient id="wheel-shade" x2=".4" y2="1">
+          <stop stop-color="#ffffff" stop-opacity=".2"/><stop offset=".38" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".52"/>
+        </linearGradient>
+        <linearGradient id="wheel-metal" x2=".16" y2="1">
+          <stop stop-color="#797773"/><stop offset=".13" stop-color="#fffef6"/>
+          <stop offset=".34" stop-color="#878689"/><stop offset=".45" stop-color="#e7e5df"/>
+          <stop offset=".77" stop-color="#777677"/><stop offset="1" stop-color="#e2e0db"/>
+        </linearGradient>
+        <radialGradient id="wheel-hub" cx=".32" cy=".17" r=".85">
+          <stop stop-color="#49494b"/><stop offset=".66" stop-color="#29292b"/><stop offset=".94" stop-color="#18181a"/><stop offset="1" stop-color="#09090b"/>
+        </radialGradient>
+        <pattern id="wheel-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+          <path d="M0 1h1M2 3h1" stroke="#fff" stroke-opacity=".09"/>
+        </pattern>
+        <path id="wheel-ring" fill-rule="evenodd" d="M100 16a84 84 0 1 0 0 168a84 84 0 1 0 0-168 M100 37a63 63 0 1 0 0 126a63 63 0 1 0 0-126"/>
+      </defs>
+      <use href="#wheel-ring" fill="url(#wheel-rim)"/>
+      <use href="#wheel-ring" fill="url(#wheel-shade)"/>
+      <use href="#wheel-ring" fill="url(#wheel-grain)"/>
+      <circle cx="100" cy="100" r="66" stroke="#b0a69b" stroke-opacity=".53" stroke-width="1.2" stroke-dasharray="2.5 2.2" fill="none"/>
+      <path d="M41 41l15 15m103-15-15 15M41 159l15-15m103 15-15-15" stroke="#101014" stroke-width="1.4"/>
+      <path d="M97 16h6v21h-6z" fill="#eed097"/><path d="M98 18h1v17" stroke="#fff3d4"/>
+      <path d="M29 91Q32 81 45 80L83 71H117L155 80Q168 81 171 91L168 110Q132 111 120 132L111 169H89L80 132Q68 111 32 110Z" fill="#19191b"/>
+      <path fill="url(#wheel-metal)" fill-rule="evenodd" stroke="#101012" stroke-width="1.4"
+        d="M30 99Q31 89 43 85L80 74H120L157 85Q169 89 170 99L167 108Q130 110 120 130L110 168H90L80 130Q70 110 33 108Z
+        M40 99L44 92L68 87L65 104Z M160 99L156 92L132 87L135 104Z
+        M86 130Q100 136 114 130L106 160H94Z"/>
+      <circle cx="100" cy="100" r="36" fill="#151517" stroke="#080809" stroke-width="2"/>
+      <circle cx="100" cy="99" r="32" fill="url(#wheel-hub)" stroke="#666563" stroke-width="1"/>
+      <circle cx="100" cy="99" r="31" fill="url(#wheel-grain)"/>
+    </svg>
+  </div>
+  <div class="wheel-readout"><span id="wheel-degrees">0°</span><span class="wheel-key"> · T 回正</span></div>
+</div><div class="map-view-tools"><span id="view-message" role="status"></span><button id="resetViewBtn" class="secondary-btn" title="恢复地图默认缩放">重置视野</button><button id="fullscreenBtn" class="secondary-btn" aria-pressed="false" title="全屏显示训练场">全屏</button></div><div id="completion" class="completion" hidden><span class="success-icon">✓</span><div><strong>训练完成</strong><p>继续练习或进入下一关。</p></div><button id="retryBtn" class="secondary-btn">再练一次</button><button id="nextBtn" class="primary-btn">下一关 →</button></div></section>
 <section id="ui" class="dashboard" aria-label="驾驶仪表"><div class="speed-readout"><span class="metric-label">实时车速</span><div><strong id="speed">0.0</strong><span class="unit">km/h</span><span id="gear" class="gear">停</span></div></div><div class="steer-readout"><span class="metric-label">前轮转角</span><div><span id="steer-icon">↟</span> <strong id="angle">0.0</strong><span>°</span></div></div><div class="keyboard-hint"><span class="metric-label">驾驶控制</span><p><kbd>W</kbd><kbd>S</kbd> 前进 / 倒车 <span>·</span> <kbd>A</kbd><kbd>D</kbd> 转向 <span>·</span> <kbd>T</kbd> 回正 <span>·</span> <kbd>B</kbd> 刹车 / 长按 1.5 秒取消怠速</p></div><button id="stageSelectBtn" class="secondary-btn" hidden>选择阶段</button><button id="resetBtn" class="secondary-btn">↺ 重新开始</button><button id="coursesBtn" class="primary-btn">训练课程</button></section>
 <div class="mobile-controls" aria-label="触屏驾驶控制"><div class="control-group"><button class="control-btn" data-key="a" aria-label="左转">←</button><button class="control-btn" data-key="d" aria-label="右转">→</button></div><button class="control-btn center-btn" data-key="t" aria-label="方向回正">回正</button><div class="control-group"><button class="control-btn" data-key="s" aria-label="刹车或倒车">S<small>倒车</small></button><button class="control-btn brake-btn" data-key="b" aria-label="怠速刹车，长按 1.5 秒取消怠速" title="轻点控速；长按 B 1.5 秒取消怠速">B<small>刹车</small></button><button class="control-btn gas-btn" data-key="w" aria-label="前进">W<small>前进</small></button></div></div>
 </div></main>
