@@ -1,3 +1,4 @@
+import {startPaint, goalPaint, roadPaint} from '../materials.js?v=29';
 import { getCarBounds } from '../geometry.js?v=29';
 import { car } from '../car.js?v=29';
 import { CAR_CONFIG } from '../config.js?v=29';
@@ -119,18 +120,10 @@ export const Level4 = {
 
         ctx.save();
 
-        // 1. 绘制浅灰色地面
-        ctx.fillStyle = "#e0e0e0";
-        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
         const roadY = 310;
         const garageH = 200;
         const startGarageW = 130;
-
-        // 死胡同参数
-        const deadEndW = 160;
-        const deadEndX = 920 - deadEndW; // 760
-        const oldTargetGarageY = roadY;
 
         const startGarageX = 400 - (startGarageW / 2);
         const startGarageY = roadY;
@@ -149,22 +142,19 @@ export const Level4 = {
 
         // 3. 绘制车位填充 (在绘制线条之前，避免覆盖线条)
         // 起始点填充 (淡黄色)
-        ctx.fillStyle = "rgba(255, 255, 0, 0.1)";
+        ctx.fillStyle = startPaint;
         ctx.fillRect(startGarageX, startGarageY, startGarageW, garageH);
 
-        // 原目标点填充 (路面色 #e0e0e0 - 死胡同)
-        ctx.fillStyle = "#e0e0e0";
-        ctx.fillRect(deadEndX, oldTargetGarageY, deadEndW, garageH);
 
         // 新目标点填充 (淡绿色)
-        ctx.fillStyle = "rgba(0, 255, 0, 0.1)";
+        ctx.fillStyle = goalPaint;
         ctx.fillRect(newTargetX, newTargetY, newTargetW, newTargetH);
 
         // 4. 绘制所有线条 (放在填充之后，确保线宽不被遮挡)
         ctx.lineWidth = 4;
         this.lines.forEach(line => {
             ctx.beginPath();
-            ctx.strokeStyle = line.color;
+            ctx.strokeStyle = roadPaint(line.color);
             ctx.moveTo(line.x1, line.y1);
             ctx.lineTo(line.x2, line.y2);
             ctx.stroke();
@@ -172,7 +162,7 @@ export const Level4 = {
 
         // 5. 绘制车库底边虚线
         ctx.beginPath();
-        ctx.strokeStyle = "white";
+        ctx.strokeStyle = roadPaint("white");
         ctx.setLineDash([5, 3]);
         ctx.moveTo(newTargetX, upperLineY); // 680, 150
         ctx.lineTo(newGarageRightX, upperLineY); // 920, 150

@@ -1,11 +1,11 @@
-const CACHE_NAME = 'driving-sim-v29-touch-selection';
+const CACHE_NAME = 'driving-sim-v29-asphalt-art';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
   './styles/entry.css?v=6',
-  './styles/visual.css?v=29',
+  './styles/visual.css?v=30',
   './scripts/main.js?v=29',
   './scripts/modules/recordings.js?v=29',
   './scripts/modules/car.js?v=29',
@@ -13,6 +13,7 @@ const ASSETS_TO_CACHE = [
   './scripts/modules/input.js?v=29',
   './scripts/modules/level_manager.js?v=29',
   './scripts/modules/renderer.js?v=29',
+  './scripts/modules/materials.js?v=29',
   './scripts/modules/ui.js?v=29',
   './scripts/modules/entry.js?v=29',
   './scripts/modules/geometry.js?v=29',

@@ -1,3 +1,4 @@
+import {drawPavement, vehicleArt} from './materials.js?v=29';
 import {mapTransform} from './map-view.js?v=29';
 import { drawVisionAids } from './vision.js?v=29';
 import { CAR_CONFIG, VISUAL_LENGTH, VISUAL_WIDTH, IMG_OFFSET_X, PREDICT_CONFIG } from './config.js?v=29';
@@ -20,8 +21,7 @@ export function draw(ctx, carImg) {
 
     ctx.save();
     ctx.scale(dpr, dpr);
-    ctx.fillStyle = '#e0e0e0';
-    ctx.fillRect(0,0,w,h);
+
     // Fixed framing per level; camera never follows or zooms with the car.
     const sideParking = LevelManager.levels.indexOf(LevelManager.currentLevel) === 2;
     const bounds = LevelManager.currentLevel?.viewBounds || (sideParking ? {left:420,right:900,top:-40,bottom:650} : {left:180,right:1100,top:-40,bottom:620});
@@ -37,6 +37,7 @@ export function draw(ctx, carImg) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
+    drawPavement(ctx, view, w, h);
     // 绘制关卡地图
     if (LevelManager && LevelManager.currentLevel) {
         LevelManager.draw(ctx);
@@ -61,6 +62,21 @@ export function draw(ctx, carImg) {
     ctx.translate(car.x, car.y);
     ctx.rotate(car.angle);
 
+    const drawX = -VISUAL_LENGTH + IMG_OFFSET_X + 37;
+    const drawY = -VISUAL_WIDTH + 75;
+    const art = carImg?.complete && carImg.naturalWidth ? vehicleArt(carImg) : null;
+    if (art) {
+        ctx.save();
+        ctx.rotate(Math.PI);
+        ctx.globalAlpha = .42;
+        ctx.drawImage(art.shadow,drawX,drawY,VISUAL_LENGTH,VISUAL_WIDTH);
+        // Offset in map space so the light source stays fixed through turns.
+        const c = Math.cos(car.angle), s = Math.sin(car.angle);
+        ctx.globalAlpha = .31;
+        ctx.drawImage(art.shadow,drawX-6*c-8*s,drawY+6*s-8*c,VISUAL_LENGTH,VISUAL_WIDTH);
+        ctx.restore();
+    }
+
     // 绘制轮胎
     drawWheel(ctx, CAR_CONFIG.L, -CAR_CONFIG.W/2, car.steerAngle, true); // 左前
     drawWheel(ctx, CAR_CONFIG.L, CAR_CONFIG.W/2, car.steerAngle, true);  // 右前
@@ -70,10 +86,8 @@ export function draw(ctx, carImg) {
     // 绘制车身图片
     ctx.save();
     ctx.rotate(Math.PI);
-    const drawX = -VISUAL_LENGTH + IMG_OFFSET_X + 37;
-    const drawY = -VISUAL_WIDTH + 75;
-    if (carImg && carImg.complete && carImg.naturalWidth > 0) {
-        ctx.drawImage(carImg, drawX, drawY, VISUAL_LENGTH, VISUAL_WIDTH);
+    if (art) {
+        ctx.drawImage(art.body, drawX, drawY, VISUAL_LENGTH, VISUAL_WIDTH);
     } else {
         ctx.fillStyle = '#2563eb';
         ctx.fillRect(-CAR_CONFIG.L-10,-CAR_CONFIG.W/2-5,CAR_CONFIG.L+20,CAR_CONFIG.W+10);

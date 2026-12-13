@@ -1,3 +1,4 @@
+import {startPaint, goalPaint, roadPaint} from '../materials.js?v=29';
 import { getCarBounds } from '../geometry.js?v=29';
 import { car } from '../car.js?v=29';
 import { CAR_CONFIG } from '../config.js?v=29';
@@ -84,9 +85,6 @@ export const Level2 = {
 
         ctx.save();
 
-        // 绘制浅灰色地面
-        ctx.fillStyle = "#e0e0e0";
-        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
         // 渲染参数复用
         const roadY = 300;
@@ -97,24 +95,24 @@ export const Level2 = {
         const startGarageX = 400 - (garageW / 2);
         const startGarageY = roadY;
 
+        // 起始点填充 (淡黄色)
+        ctx.fillStyle = startPaint;
+        ctx.fillRect(startGarageX, startGarageY, garageW, garageH);
+
+        // 目标点填充 (淡绿色)
+        ctx.fillStyle = goalPaint;
+        ctx.fillRect(targetGarageX, targetGarageY, garageW, garageH);
+
         ctx.lineWidth = 4;
 
         // 绘制所有线条
         this.lines.forEach(line => {
             ctx.beginPath();
-            ctx.strokeStyle = line.color;
+            ctx.strokeStyle = roadPaint(line.color);
             ctx.moveTo(line.x1, line.y1);
             ctx.lineTo(line.x2, line.y2);
             ctx.stroke();
         });
-
-        // 起始点填充 (淡黄色)
-        ctx.fillStyle = "rgba(255, 255, 0, 0.1)";
-        ctx.fillRect(startGarageX, startGarageY, garageW, garageH);
-
-        // 目标点填充 (淡绿色)
-        ctx.fillStyle = "rgba(0, 255, 0, 0.1)";
-        ctx.fillRect(targetGarageX, targetGarageY, garageW, garageH);
 
         ctx.restore();
     }

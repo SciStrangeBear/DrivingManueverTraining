@@ -1,3 +1,4 @@
+import {startPaint, goalPaint, roadPaint} from '../materials.js?v=29';
 import { getCarBounds } from '../geometry.js?v=29';
 import { car } from '../car.js?v=29';
 import { CAR_CONFIG } from '../config.js?v=29';
@@ -94,9 +95,6 @@ export const Level3 = {
 
         ctx.save();
 
-        // 绘制浅灰色地面
-        ctx.fillStyle = "#e0e0e0";
-        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
         // 3. 车位布局参数
         const startSlotCenterX = 600; // 道路中心 (300+300)
@@ -114,17 +112,17 @@ export const Level3 = {
         // 起始车位填充 (淡黄色)
         // 中心 (600, 500), 尺寸 120x200
         // 左上角: (600 - 60, 500 - 100) = (540, 400)
-        ctx.fillStyle = "rgba(255, 255, 0, 0.1)";
+        ctx.fillStyle = startPaint;
         ctx.fillRect(startSlotCenterX - startSlotW/2, startSlotCenterY - startSlotH/2, startSlotW, startSlotH);
 
         // 目标车位填充 (淡绿色)
-        ctx.fillStyle = "rgba(0, 255, 0, 0.1)";
+        ctx.fillStyle = goalPaint;
         ctx.fillRect(slotX, slotY, slotW, slotH);
 
         // 绘制所有实线 (后绘制以避免被覆盖)
         this.lines.forEach(line => {
             ctx.beginPath();
-            ctx.strokeStyle = line.color;
+            ctx.strokeStyle = roadPaint(line.color);
             ctx.moveTo(line.x1, line.y1);
             ctx.lineTo(line.x2, line.y2);
             ctx.stroke();
@@ -133,7 +131,7 @@ export const Level3 = {
         // 绘制车位虚线 (开口处)
         // 左边与道路白线共线但显示为虚线
         ctx.beginPath();
-        ctx.strokeStyle = "white";
+        ctx.strokeStyle = roadPaint("white");
         ctx.setLineDash([10, 10]); // 虚线样式
         ctx.moveTo(slotX, slotY);
         ctx.lineTo(slotX, slotY + slotH);

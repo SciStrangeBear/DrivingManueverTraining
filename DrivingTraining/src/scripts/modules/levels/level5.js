@@ -1,3 +1,4 @@
+import {goalPaint} from '../materials.js?v=29';
 import { car } from '../car.js?v=29';
 import { getCarBounds } from '../geometry.js?v=29';
 
@@ -76,17 +77,17 @@ export const Level5={
         return this.finishEntered && getCarBounds(car).every(p=>p.x>=this.finish.x && p.x<=this.finish.x+this.finish.width && p.y<=this.finish.y);
     },
     draw(ctx){
-        ctx.save();ctx.fillStyle='#e0e0e0';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+        ctx.save();
         const fill=(z,color)=>{ctx.fillStyle=color;ctx.fillRect(z.x,z.y,z.width,z.height);};
         const zones=[this.garage,this.side,box(14.5,23,5.5,3.6),this.finish];
-        fill(zones[this.stageIndex],'#d6e6cb');
+        fill(zones[this.stageIndex],goalPaint);
         ctx.lineWidth=u(.1);
-        for(const line of this.lines){ctx.strokeStyle=line.isColliding?line.color:'#b5a15f';ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.x2,line.y2);ctx.stroke();}
-        const dashed=(points,color='#a8a598')=>{ctx.strokeStyle=color;ctx.lineWidth=u(.045);ctx.setLineDash([u(.22),u(.2)]);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(u(x),u(y)):ctx.moveTo(u(x),u(y)));ctx.stroke();ctx.setLineDash([]);};
+        for(const line of this.lines){ctx.strokeStyle=line.isColliding?line.color:'#ffdc79';ctx.beginPath();ctx.moveTo(line.x1,line.y1);ctx.lineTo(line.x2,line.y2);ctx.stroke();}
+        const dashed=(points,color='#faf8ee')=>{ctx.strokeStyle=color;ctx.lineWidth=u(.045);ctx.setLineDash([u(.22),u(.2)]);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(u(x),u(y)):ctx.moveTo(u(x),u(y)));ctx.stroke();ctx.setLineDash([]);};
         if(this.stageIndex===0){dashed([[2,3],[2,9.7]]);dashed([[17.7,3],[17.7,9.7]]);}
         const bounds=this.viewBounds;
         const zoom=ctx.getTransform().a/(window.devicePixelRatio||1);
-        ctx.font=`${Math.max(u(.32),11/zoom)}px sans-serif`;ctx.fillStyle='#5c6256';
+        ctx.font=`${Math.max(u(.32),11/zoom)}px sans-serif`;ctx.fillStyle='#222721';
         ctx.fillText(`05-${this.stageIndex+1}  ${this.stages[this.stageIndex].name} · 车宽 1.8 m`,bounds.left+u(.6),bounds.top+u(.7));
         ctx.font=`${Math.max(u(.25),10/zoom)}px sans-serif`;
         ctx.fillText(this.stages[this.stageIndex].detail,bounds.left+u(.6),bounds.bottom-u(.35));

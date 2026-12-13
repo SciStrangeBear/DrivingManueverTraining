@@ -32,9 +32,8 @@ export const CustomLevel={
  },
  checkVictoryCondition(){return this.running&&this.touchesFlag(car);},
  draw(ctx){
-  ctx.fillStyle='#e0e0e0';ctx.fillRect(0,0,1200,800);
   const b=this.activityBounds;
-  ctx.save();ctx.strokeStyle='#7d8274';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
+  ctx.save();ctx.strokeStyle='#faf8ee';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
   const rect=(r,selected)=>{
    ctx.fillStyle=r.fill;ctx.fillRect(r.x,r.y,r.width,r.height);
    const hit=this.lines.some(l=>l.obstacle===this.obstacles.indexOf(r)&&l.isColliding&&l.color==='red');
@@ -42,7 +41,7 @@ export const CustomLevel={
    if(selected){ctx.fillStyle='#555c4a';ctx.fillRect(r.x+r.width-7,r.y+r.height-7,14,14);}
   };
   this.obstacles.forEach((r,i)=>rect(r,!this.running&&i===this.selected));if(this.preview)rect(this.preview,false);
-  if(this.target){const {x,y}=this.target;ctx.strokeStyle='#4b5747';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-42);ctx.stroke();ctx.fillStyle='#68895a';ctx.beginPath();ctx.moveTo(x,y-42);ctx.lineTo(x+30,y-32);ctx.lineTo(x,y-22);ctx.fill();ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
+  if(this.target){const {x,y}=this.target;ctx.strokeStyle='#243c2b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-42);ctx.stroke();ctx.fillStyle='#a3eb87';ctx.beginPath();ctx.moveTo(x,y-42);ctx.lineTo(x+30,y-32);ctx.lineTo(x,y-22);ctx.fill();ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
 };

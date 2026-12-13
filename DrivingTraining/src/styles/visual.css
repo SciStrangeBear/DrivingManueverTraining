@@ -78,3 +78,7 @@ button.mode-badge{cursor:pointer;font-family:inherit}button.mode-badge::after{co
 /* Keep long presses on driving controls available for driving, including iOS Safari. */
 .mobile-controls,.mobile-controls *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mobile-controls .control-btn{touch-action:none}
+
+/* Maintain legend contrast over the asphalt texture. */
+.stage .scene-legend{color:#20251f;text-shadow:0 1px 2px #ffffff80}
+.stage .scene-legend i{box-shadow:0 0 0 1px #30332d60}
