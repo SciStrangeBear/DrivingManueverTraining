@@ -14,7 +14,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(library));return 
 export function stopRecording(reason='手动停止'){
  if(!recording)return; const r=recording;recording=null;r.reason=reason;r.won=reason==='通关';r.duration=r.frames.length*r.step;
  if(r.frames.length){library.unshift(r);if(!persist())message('录制暂存于本页，请立即导出；刷新后可能丢失。');else message(`已保存：${reason}，${r.duration.toFixed(1)} 秒`);}
- $('record-btn').textContent='● 录制';
+ $('record-btn').textContent='录制';$('record-btn').classList.toggle('recording',false);
 }
 export function captureTick(dt,won){
  if(!recording)return;
@@ -85,7 +85,7 @@ export function initRecordings(){
  try{library=JSON.parse(localStorage.getItem(KEY)||'[]').filter(valid);}catch{message('无法读取本地录制，仍可导入备份文件。');}
 
  const originalLoad=LM.loadLevel;LM.loadLevel=function(...args){stopRecording('重新开始或切换地图');return originalLoad.apply(this,args);};
- $('record-btn').onclick=()=>{if(recording){stopRecording();return;}if(playback||!LM.currentLevel||LM.completed||(LM.currentLevel.custom&&!LM.currentLevel.running)){message('请先开始或重新开始训练，再录制。');return;}recording={id:Date.now().toString(36),name:new Date().toLocaleString()+' 录制',map:mapData(),initial:pose(),frames:[],commands:[],notes:[],step:1/60,answer:false};$('record-btn').textContent='■ 停止录制';message('录制中，最长 60 秒；通关自动保存。');};
+ $('record-btn').onclick=()=>{if(recording){stopRecording();return;}if(playback||!LM.currentLevel||LM.completed||(LM.currentLevel.custom&&!LM.currentLevel.running)){message('请先开始或重新开始训练，再录制。');return;}recording={id:Date.now().toString(36),name:new Date().toLocaleString()+' 录制',map:mapData(),initial:pose(),frames:[],commands:[],notes:[],step:1/60,answer:false};$('record-btn').textContent='停止录制';$('record-btn').classList.toggle('recording',true);message('录制中，最长 60 秒；通关自动保存。');};
  for(const [id,answers] of [['record-open',false],['answers-open',true]])$(id).onclick=()=>openLibrary(answers);
  $('library-close').onclick=()=>$('record-library').close();
  $('replay-speed').onchange=()=>{if(!playback)return;const speed=Number($('replay-speed').value);if([.5,1,2].includes(speed)){playback.speed=speed;last=null;}};

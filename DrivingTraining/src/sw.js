@@ -1,6 +1,10 @@
-const CACHE_NAME = 'driving-sim-v29-floating-wheel';
+const CACHE_NAME = 'driving-sim-v29-nordic-cabin';
 const ASSETS_TO_CACHE = [
   './views/index.html',
+  './styles/nordic.css?v=1',
+  './assets/fonts/han.woff2',
+  './assets/fonts/manrope.woff2',
+  './assets/fonts/barlow.woff2',
   './styles/base.css',
   './styles/layout.css',
   './styles/components.css',
