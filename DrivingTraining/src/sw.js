@@ -1,4 +1,4 @@
-const CACHE_NAME = 'driving-sim-v29-asphalt-art';
+const CACHE_NAME = 'driving-sim-v29-bright-fireworks';
 const ASSETS_TO_CACHE = [
   './views/index.html',
   './styles/base.css',

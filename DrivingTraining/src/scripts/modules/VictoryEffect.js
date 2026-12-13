@@ -13,8 +13,8 @@ export const VictoryEffect = {
     height: 0,
     reducedMotion: false,
     config: {
-        colors: ['#ab7628', '#c28c30', '#397e89', '#b96040'],
-        particleCount: 68,
+        colors: ['#ffd364', '#72eeff', '#ff9573', '#fff0ad'],
+        particleCount: 78,
         duration: 4400,
         maxParticles: 500
     },
@@ -67,23 +67,24 @@ export const VictoryEffect = {
         this.isActive=true;
         // Staggered launches replace simultaneous, full-screen particle clouds.
         const positions=this.reducedMotion ? [[0,.25,.27],[180,.75,.27]] :
-            [[0,.22,.27],[240,.78,.32],[680,.50,.19],[1050,.34,.40],[1350,.68,.25]];
+            [[0,.23,.34],[220,.77,.32],[620,.50,.27],[1100,.32,.39],[1410,.68,.38]];
         this.shells=positions.map(([delay,x,y],index)=>({delay,x,y,color:this.config.colors[index%this.config.colors.length],burst:false}));
         this.playVictorySound();
         this.frameId=requestAnimationFrame(time=>this.animate(time));
     },
 
     createFirework(x,y,color,at) {
-        const scale=Math.min(this.width/650,this.height/480,1.1);
+        const scale=Math.min(this.width/680,this.height/530,1.3);
         const count=this.reducedMotion ? 20 : this.config.particleCount;
         this.blooms.push({x,y,at,color,scale});
         for(let i=0;i<count && this.particles.length<this.config.maxParticles;i++) {
             const angle=(i/count)*Math.PI*2+(Math.random()-.5)*.08;
             // Two shells of sparks give the burst an outer ring and a softer core.
-            const speed=(i%3===0 ? 32+Math.random()*45 : 85+Math.random()*65)*scale;
+            const speed=(i%3===0 ? 54+Math.random()*59 : 145+Math.random()*66)*scale;
             this.particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
                 at,life:this.reducedMotion ? 760 : 1600+Math.random()*800,
-                color,size:(1+Math.random()*.9)*Math.max(scale,.7),scale});
+                color:i%3===0 ? '#fff1b5' : color,
+                size:(1.45+Math.random()*1.05)*Math.max(scale,.82),scale,phase:Math.random()*Math.PI*2});
         }
     },
 
@@ -106,7 +107,17 @@ export const VictoryEffect = {
         ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
         ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
         ctx.lineCap='round';
-        const launchDuration=this.reducedMotion ? 0 : 640;
+        // Fade the upper sky behind the bursts, keeping the parking area visible.
+        const duration=this.reducedMotion ? 1200 : this.config.duration;
+        const fade=Math.min(1,elapsed/320,(duration-elapsed)/850);
+        ctx.globalAlpha=fade*(this.reducedMotion ? .22 : .56);
+        const shade=ctx.createLinearGradient(0,0,0,this.height);
+        shade.addColorStop(0,'#10182d');
+        shade.addColorStop(.4,'#162035');
+        shade.addColorStop(1,'rgba(17,25,41,.08)');
+        ctx.fillStyle=shade;
+        ctx.fillRect(0,0,this.width,this.height);
+        const launchDuration=this.reducedMotion ? 0 : 440;
         for(const shell of this.shells) {
             const age=elapsed-shell.delay;
             if(age<0) continue;
@@ -124,27 +135,45 @@ export const VictoryEffect = {
             const currentY=fromY+(y-fromY)*eased;
             const currentX=x-12*(1-progress);
             ctx.globalAlpha=Math.min(1,progress*5)*(1-progress*.35);
-            ctx.strokeStyle=shell.color;ctx.lineWidth=1.5;
-            ctx.beginPath();ctx.moveTo(currentX-2,currentY+14*(1-progress));ctx.lineTo(currentX,currentY);ctx.stroke();
-            ctx.fillStyle=shell.color;ctx.beginPath();ctx.arc(currentX,currentY,1.8,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle=shell.color;ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(currentX-2,currentY+30*(1-progress));ctx.lineTo(currentX,currentY);ctx.stroke();
+            ctx.fillStyle='#fffce6';ctx.beginPath();ctx.arc(currentX,currentY,2.6,0,Math.PI*2);ctx.fill();
         }
-        this.blooms=this.blooms.filter(b=>elapsed-b.at<300);
+        this.blooms=this.blooms.filter(b=>elapsed-b.at<520);
         for(const bloom of this.blooms) {
-            const t=(elapsed-bloom.at)/300;
-            ctx.globalAlpha=(1-t)*.22;
-            ctx.strokeStyle=bloom.color;ctx.lineWidth=1;
-            ctx.beginPath();ctx.arc(bloom.x,bloom.y,(this.reducedMotion ? 18 : 5+t*35)*bloom.scale,0,Math.PI*2);ctx.stroke();
+            const t=(elapsed-bloom.at)/520;
+            const radius=(this.reducedMotion ? 44 : 24+106*Math.sqrt(t))*bloom.scale;
+            const glow=ctx.createRadialGradient(bloom.x,bloom.y,0,bloom.x,bloom.y,radius);
+            glow.addColorStop(0,'#fffde6');
+            glow.addColorStop(.22,bloom.color);
+            glow.addColorStop(1,bloom.color+'00');
+            ctx.globalAlpha=(1-t)**2*(this.reducedMotion ? .28 : .78);
+            ctx.fillStyle=glow;
+            ctx.fillRect(bloom.x-radius,bloom.y-radius,2*radius,2*radius);
         }
         this.particles=this.particles.filter(p=>elapsed-p.at<p.life);
         for(const p of this.particles) {
             const age=elapsed-p.at;
             const t=age/p.life;
             const point=this.position(p,age);
-            const previous=this.position(p,Math.max(0,age-75));
-            ctx.globalAlpha=Math.min(1,age/90)*(1-t)*.95;
-            ctx.strokeStyle=p.color;ctx.lineWidth=p.size;
-            ctx.beginPath();ctx.moveTo(previous.x,previous.y);ctx.lineTo(point.x,point.y);ctx.stroke();
-            ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(point.x,point.y,p.size*.65,0,Math.PI*2);ctx.fill();
+            const previous=this.position(p,Math.max(0,age-145));
+            const sparkle=this.reducedMotion ? 1 : 1-.36*t*(1+Math.sin(age*.013+p.phase));
+            const opacity=Math.min(1,age/65)*(1-t*t)*sparkle;
+            ctx.strokeStyle=p.color;
+            ctx.beginPath();
+            ctx.moveTo(previous.x,previous.y);
+            ctx.lineTo(point.x,point.y);
+            // Soft colored edge, bright filament and a white-hot tip.
+            ctx.globalAlpha=opacity*.23;
+            ctx.lineWidth=p.size*3.1;
+            ctx.stroke();
+            ctx.globalAlpha=opacity;
+            ctx.lineWidth=p.size;
+            ctx.stroke();
+            ctx.fillStyle='#fffef2';
+            ctx.beginPath();
+            ctx.arc(point.x,point.y,p.size*.66,0,Math.PI*2);
+            ctx.fill();
         }
         ctx.globalAlpha=1;
         this.frameId=requestAnimationFrame(now=>this.animate(now));

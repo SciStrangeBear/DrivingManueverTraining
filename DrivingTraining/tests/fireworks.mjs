@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 let now=100, reduced=false, raf=0, mounts=0;
 const canceled=[];
-const ctx=new Proxy({fillText(){throw new Error('Victory must not draw text');}}, {get(target,key){return target[key] ?? (()=>{});}});
+const gradient={addColorStop(){}};
+const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,fillText(){throw new Error('Victory must not draw text');}}, {get(target,key){return target[key] ?? (()=>{});}});
 const stage={clientWidth:900,clientHeight:600,appendChild(canvas){canvas.parentElement=this;mounts++;}};
 globalThis.window={devicePixelRatio:3,addEventListener(){},matchMedia:()=>({matches:reduced})};
 globalThis.document={hidden:false,getElementById:id=>id==='stage'?stage:null,addEventListener(){},createElement:()=>({style:{},setAttribute(){},getContext:()=>ctx})};
